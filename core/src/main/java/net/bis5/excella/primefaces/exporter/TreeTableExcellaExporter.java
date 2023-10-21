@@ -19,10 +19,15 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.bbreak.excella.core.SheetData;
 import org.bbreak.excella.core.SheetParser;
+import org.bbreak.excella.core.listener.PostSheetParseListener;
+import org.bbreak.excella.core.listener.PreSheetParseListener;
 import org.bbreak.excella.core.util.StringUtil;
+import org.bbreak.excella.reports.listener.PostBookParseListener;
+import org.bbreak.excella.reports.listener.PreBookParseListener;
 import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.bbreak.excella.reports.model.ReportBook;
 import org.bbreak.excella.reports.model.ReportSheet;
+import org.bbreak.excella.reports.processor.ReportProcessor;
 import org.bbreak.excella.reports.tag.ColRepeatParamParser;
 import org.bbreak.excella.reports.tag.RowRepeatParamParser;
 import org.jspecify.annotations.Nullable;
@@ -48,7 +53,7 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
 
     private static final String DEFAULT_FOOTERS_TAG = "footers";
 
-    private final List<ReportProcessListener> listeners = new ArrayList<>();
+    private final ListenerHolder listenerHolder = new ListenerHolder();
 
     private @Nullable TemplateType templateType;
 
@@ -81,13 +86,28 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
     }
 
     @Override
-    public void addListener(ReportProcessListener listener) {
-        listeners.add(listener);
+    public void addPreBookParseListener(PreBookParseListener listener) {
+        listenerHolder.addPreBookParseListener(listener);
     }
 
     @Override
-    public List<ReportProcessListener> getListeners() {
-        return listeners;
+    public void addPreSheetParseListener(PreSheetParseListener listener) {
+        listenerHolder.addPreSheetParseListener(listener);
+    }
+
+    @Override
+    public void addPostSheetParseListener(PostSheetParseListener listener) {
+        listenerHolder.addPostSheetParseListener(listener);
+    }
+
+    @Override
+    public void addPostBookParseListener(PostBookParseListener listener) {
+        listenerHolder.addPostBookParseListener(listener);
+    }
+
+    @Override
+    public void applyListeners(ReportProcessor reportProcessor) {
+        listenerHolder.applyListeners(reportProcessor);
     }
 
     @Override
@@ -114,7 +134,7 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
 
     @Override
     public void reset() {
-        listeners.clear();
+        listenerHolder.clear();
     }
 
     @Override
@@ -259,7 +279,7 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
         String footersTagName = footersTag != null ? footersTag : DEFAULT_FOOTERS_TAG;
         reportSheet.addParam(ColRepeatParamParser.DEFAULT_TAG, headersTagName, columnHeader.toArray());
         reportSheet.addParam(ColRepeatParamParser.DEFAULT_TAG, footersTagName, columnFooter.toArray());
-        listeners.add(new StyleUpdateListener(reportSheet, dataContainer, dataTag(), headersTagName, footersTagName,
+        addListener(new StyleUpdateListener(reportSheet, dataContainer, dataTag(), headersTagName, footersTagName,
                 columnSize, columnDataParams, getExporterOptions()) {
             @Override
             public void postParse(Sheet sheet, @Nullable SheetParser sheetParser, SheetData sheetData) {
