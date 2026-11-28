@@ -349,23 +349,27 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
     }
 
     private int resolveRowIndex(TreeTable table, TreeNode<?> node) {
-        TreeNode<?> root = table.getValue();
-        var rowIndex = new MutableInt(-2);
-        resolveRowIndex(root, node, rowIndex);
-
-        return rowIndex.getValue() - 1;
+        Integer rowIndex = resolveRowIndexOrNull(table.getValue(), node, new MutableInt(-1));
+        if (rowIndex == null) {
+            throw new IllegalArgumentException("Node for rowKey " + node.getRowKey() + " is not found");
+        }
+        return rowIndex;
     }
 
-    private void resolveRowIndex(TreeNode<?> currentNode, TreeNode<?> targetNode, MutableInt rowIndex) {
+    private static @Nullable Integer resolveRowIndexOrNull(TreeNode<?> currentNode, TreeNode<?> targetNode, MutableInt rowIndex) {
         if (currentNode.getRowKey().equals(targetNode.getRowKey())) {
-            return;
+            return rowIndex.getValue();
         }
         if (currentNode.getChildren() != null) {
             for (TreeNode<?> childNode : currentNode.getChildren()) {
                 rowIndex.increment();
-                resolveRowIndex(childNode, targetNode, rowIndex);
+                Integer foundIndex = resolveRowIndexOrNull(childNode, targetNode, rowIndex);
+                if (foundIndex != null) {
+                    return foundIndex;
+                }
             }
         }
+        return null;
     }
 
     protected static TreeNode<?> findNodeByRowKey(TreeNode<?> node, String rowKey) {
