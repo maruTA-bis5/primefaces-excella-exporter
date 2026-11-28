@@ -123,10 +123,10 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
 
         page.secondParentRow.click();
 
-        CommandLink link = page.commandLinkNonAjaxSelectionOnly;
+        CommandLink link = page.commandLinkNonAjaxSelectionOnly2;
         link.getRoot().click();
 
-        assertFileContentOfSecondSubtreeSelection(parentRecord, childRecord, "tt-cars-non-ajax-nodevar-selection.xlsx");
+        assertFileContentOfSecondSubtreeSelection(parentRecord, childRecord, "tt-cars-non-ajax-nodevar-selection2.xlsx");
     }
 
     private void assertFileContent(DataTypeCheck parentRecord1, DataTypeCheck childRecord1, DataTypeCheck parentRecord2, DataTypeCheck childRecord2, String fileName) throws EncryptedDocumentException, IOException {
@@ -275,6 +275,9 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportNonAjaxSelectionOnly")
         CommandLink commandLinkNonAjaxSelectionOnly;
+
+        @FindBy(id = "form:excellaExportNonAjaxSelectionOnly2")
+        CommandLink commandLinkNonAjaxSelectionOnly2;
 
         @FindBy(id = "form:excellaExportAjaxSelectionOnly")
         CommandLink commandLinkAjaxSelectionOnly;
