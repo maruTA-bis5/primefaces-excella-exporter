@@ -71,7 +71,7 @@ interface ExCellaExporter<T extends UITable<?>> {
     String COLUMN_GROUP_MERGED_AREAS_KEY = "HEADER_MERGED_AREAS_KEY";
     String CELL_EDITOR_OUTPUT_FACET = "output";
 
-    @Nullable URL DEFAULT_TEMPLATE_URL = ExCellaExporter.class.getResource("/DefaultTemplate.xlsx");
+    URL DEFAULT_TEMPLATE_URL = Objects.requireNonNull(ExCellaExporter.class.getResource("/DefaultTemplate.xlsx"), "DefaultTemplate.xlsx is bundled in the artifact");
     String DEFAULT_TEMPLATE_SHEET_NAME = "DATA";
     String DATA_CONTAINER_KEY = "DATA_CONTAINER_KEY";
 
@@ -87,7 +87,7 @@ interface ExCellaExporter<T extends UITable<?>> {
         return getExporterOptions().getTemplateSheetName();
     }
 
-    private @Nullable URL getTemplateFileUrl() throws MalformedURLException {
+    private URL getTemplateFileUrl() throws MalformedURLException {
         Path templatePath = getTemplatePath();
         if (templatePath != null) {
             return templatePath.toUri().toURL();
@@ -132,8 +132,7 @@ interface ExCellaExporter<T extends UITable<?>> {
         }
     }
 
-    // NullAway: DefaultTemplate.xlsx is bundled in the artifact, so getTemplateFileUrl() never returns null;
-    // templateType is set by the preBookParse listener registered in preExport, which always runs before processExport.
+    // NullAway: templateType is set by the preBookParse listener registered in preExport, which always runs before processExport.
     @SuppressWarnings("NullAway")
     private Path processExport() throws IOException {
         ReportBook reportBook = getDocument();
