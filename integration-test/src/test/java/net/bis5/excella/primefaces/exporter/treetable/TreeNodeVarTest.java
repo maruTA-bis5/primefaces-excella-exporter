@@ -264,7 +264,7 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
         @FindBy(id = "form:tbl_node_0")
         WebElement firstParentRow;
 
-        @FindBy(id = "form:tbl_node_2")
+        @FindBy(id = "form:tbl_node_1")
         WebElement secondParentRow;
 
         @FindBy(id = "form:excellaExportNonAjax")
