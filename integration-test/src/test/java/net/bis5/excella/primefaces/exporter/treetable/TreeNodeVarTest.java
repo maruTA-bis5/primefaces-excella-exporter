@@ -112,6 +112,23 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
         assertFileContent(parentRecord, childRecord, "tt-cars-non-ajax-nodevar-selection.xlsx");
     }
 
+    @Test
+    void exportExcellaNonAjaxSelectionOnlySecondParent(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(1);
+        TreeNode<DataTypeCheck> childNode = parentNode.getChildren().get(0);
+        DataTypeCheck parentRecord = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord = (DataTypeCheck) childNode.getData();
+
+        page.secondParentRow.click();
+
+        CommandLink link = page.commandLinkNonAjaxSelectionOnly2;
+        link.getRoot().click();
+
+        assertFileContentOfSecondSubtreeSelection(parentRecord, childRecord, "tt-cars-non-ajax-nodevar-selection2.xlsx");
+    }
+
     private void assertFileContent(DataTypeCheck parentRecord1, DataTypeCheck childRecord1, DataTypeCheck parentRecord2, DataTypeCheck childRecord2, String fileName) throws EncryptedDocumentException, IOException {
         Path localFile = Download.downloadFileToLocal(fileName);
         try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
@@ -203,10 +220,52 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
             );
         }
     }
+
+    private void assertFileContentOfSecondSubtreeSelection(DataTypeCheck parentRecord, DataTypeCheck childRecord, String fileName) throws EncryptedDocumentException, IOException {
+        Path localFile = Download.downloadFileToLocal(fileName);
+        try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
+            Sheet sheet = workbook.getSheetAt(0);
+            List<String> headers = Arrays.asList("String", "YearMonth", "j.u.Date (date)", "j.u.Date (datetime)");
+
+            Row headerRow = sheet.getRow(0);
+            Row parentNodeRow1 = sheet.getRow(1);
+            Row childNodeRow2 = sheet.getRow(2);
+            assertAll(
+                () -> {
+                    List<Executable> assertions = new ArrayList<>();
+                    for (int i = 0; i < headers.size(); i++) {
+                        Cell cell = headerRow.getCell(i);
+                        String expectedHeaderValue = headers.get(i);
+                        var index = i;
+                        assertions.add(() -> assertHeaderCell(index, cell, expectedHeaderValue));
+                    }
+                    assertAll("Header row", assertions.toArray(Executable[]::new));
+                },
+                () -> assertAll("Second parent node row 1 (odd)",
+                    () -> assertEquals(0, parentNodeRow1.getCell(0).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("String cell", parentNodeRow1.getCell(0), CellType.STRING, ValueType.STRING, parentRecord.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertBlankCell("YearMonth cell", parentNodeRow1.getCell(1)),
+                    () -> assertCell("Date cell", parentNodeRow1.getCell(2), CellType.NUMERIC, ValueType.DATE, parentRecord.getDateProperty(), Cell::getDateCellValue),
+                    () -> assertBlankCell("Date time cell", parentNodeRow1.getCell(3))
+                ),
+                () -> assertAll("Second child node row 2 (even)",
+                    () -> assertEquals(1, childNodeRow2.getCell(0).getCellStyle().getIndention(), "indention"),
+                    () -> assertBlankCell("String cell", childNodeRow2.getCell(0)),
+                    () -> assertCell("YearMonth cell", childNodeRow2.getCell(1), CellType.NUMERIC, ValueType.YEAR_MONTH, childRecord.getYearMonthProperty().atDay(1).atStartOfDay(), Cell::getLocalDateTimeCellValue),
+                    () -> assertBlankCell("Date cell", childNodeRow2.getCell(2)),
+                    () -> assertCell("Date time cell", childNodeRow2.getCell(3), CellType.NUMERIC, ValueType.DATE_TIME, childRecord.getDateTimeProperty(), Cell::getDateCellValue)
+                ),
+                () -> assertExportArea(sheet, 0, 2 + /*template footer*/1, 0, headers.size() - 1)
+            );
+        }
+    }
     public static class Page extends AbstractPrimePage {
 
         @FindBy(id = "form:tbl_node_0")
         WebElement firstParentRow;
+
+        @FindBy(id = "form:tbl_node_1")
+        WebElement secondParentRow;
 
         @FindBy(id = "form:excellaExportNonAjax")
         CommandLink commandLinkNonAjax;
@@ -216,6 +275,9 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportNonAjaxSelectionOnly")
         CommandLink commandLinkNonAjaxSelectionOnly;
+
+        @FindBy(id = "form:excellaExportNonAjaxSelectionOnly2")
+        CommandLink commandLinkNonAjaxSelectionOnly2;
 
         @FindBy(id = "form:excellaExportAjaxSelectionOnly")
         CommandLink commandLinkAjaxSelectionOnly;
