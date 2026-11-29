@@ -53,6 +53,7 @@
     <jspecify.version>1.0.1</jspecify.version>
     <error-prone.version>2.42.0</error-prone.version>
     <nullaway.version>0.14.4</nullaway.version>
+    <nullaway.jspecify.opt />
 
     <sonar.junit.reportPaths>${project.build.directory}/surefire-reports,${project.build.directory}/failsafe-reports</sonar.junit.reportPaths>
     <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
@@ -261,8 +262,7 @@
               <compilerArgs>
                 <arg>-XDcompilePolicy=simple</arg>
                 <arg>--should-stop=ifError=FLOW</arg>
-                <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true</arg>
-                <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+                <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true ${nullaway.jspecify.opt}</arg>
               </compilerArgs>
               <annotationProcessorPaths>
                 <path>
@@ -276,6 +276,52 @@
                   <version>${nullaway.version}</version>
                 </path>
               </annotationProcessorPaths>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>nullness-check-jspecify-jdk17</id>
+      <activation>
+        <jdk>[17.0.19,18)</jdk>
+      </activation>
+      <properties>
+        <nullaway.jspecify.opt>-XepOpt:NullAway:JSpecifyMode=true</nullaway.jspecify.opt>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>${maven-compiler-plugin.version}</version>
+            <configuration>
+              <compilerArgs combine.children="append">
+                <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+              </compilerArgs>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>nullness-check-jspecify</id>
+      <activation>
+        <jdk>[21.0.8,)</jdk>
+      </activation>
+      <properties>
+        <nullaway.jspecify.opt>-XepOpt:NullAway:JSpecifyMode=true</nullaway.jspecify.opt>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>${maven-compiler-plugin.version}</version>
+            <configuration>
+              <compilerArgs combine.children="append">
+                <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+              </compilerArgs>
             </configuration>
           </plugin>
         </plugins>
