@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 import jakarta.faces.context.FacesContext;
 
-import org.apache.commons.math3.util.Pair;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -36,11 +35,12 @@ import org.primefaces.component.export.ExportConfiguration;
 import org.primefaces.component.treetable.TreeTable;
 import org.primefaces.component.treetable.export.TreeTableExporter;
 import org.primefaces.model.TreeNode;
-import org.primefaces.util.LangUtils;
 
 public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCellaExporterOptions> implements ExCellaExporter<TreeTable> {
 
     private static final String TREE_LEVEL_KEY = "TREE_LEVEL_KEY";
+
+    private static final Object REQUEST_MAP_VALUE_NOT_PRESENT = new Object();
 
     private static final String DEFAULT_DATA_COLUMNS_TAG = "dataColumns";
 
@@ -122,77 +122,101 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
         ExCellaExporter.super.exportTable(facesContext, table, index);
     }
 
-    // copied from TreeTableExporter
     @Override
     public void exportSelectionOnly(FacesContext context, TreeTable table) {
         Object selection = table.getSelection();
-        String var = table.getVar(); // NOSONAR
-        String nodeVar = table.getNodeVar(); // added
+        String selectedRowKeysString = table.getSelectedRowKeysAsString();
+        if (selection == null || StringUtil.isEmpty(selectedRowKeysString)) {
+            return;
+        }
 
-        if (selection != null) {
-            List<String> selectedRowKeys = Arrays.asList(table.getSelectedRowKeysAsString().split(",")); // added
-            Map<String, Object> requestMap = context.getExternalContext().getRequestMap();
+        List<String> selectedRowKeys = Arrays.asList(selectedRowKeysString.split(","));
+        int selectionSize;
+        if (selection.getClass().isArray()) {
+            selectionSize = Array.getLength(selection);
+        }
+        else if (selection instanceof Collection<?>) {
+            selectionSize = ((Collection<?>) selection).size();
+        }
+        else {
+            selectionSize = 1;
+        }
 
-            if (selection.getClass().isArray()) {
-                int size = Array.getLength(selection);
-
-                for (int i = 0; i < size; i++) {
-                    // begin: modified
-                    var data = Array.get(selection, i);
-                    requestMap.put(var, data);
-                    var node = findNodeByRowKey(table.getValue(), selectedRowKeys.get(i));
-                    if (LangUtils.isNotEmpty(nodeVar)) {
-                        requestMap.put(nodeVar, node);
-                    }
-                    exportSelectedRow(context, table, node);
-                    // end: modified
-                }
+        for (int i = 0; i < selectionSize; i++) {
+            if (i >= selectedRowKeys.size()) {
+                throw new IllegalStateException("TreeTable selection contains more items than selected row keys");
             }
-            else if (Collection.class.isAssignableFrom(selection.getClass())) {
-                // begin: modified
-                var selectionList = new ArrayList<Object>((Collection<?>)selection);
-                for (int i = 0; i < selectionList.size(); i++) {
-                    Object obj = selectionList.get(i);
-                    var node = findNodeByRowKey(table.getValue(), selectedRowKeys.get(i));
-                    if (LangUtils.isNotEmpty(nodeVar)) {
-                        requestMap.put(nodeVar, node);
-                    }
-                    // end: modified
+            TreeNode<?> node = findNodeByRowKey(table.getValue(), selectedRowKeys.get(i));
+            withNodeState(context, table, node, () -> super.exportSelectedRow(context, table, node));
+        }
+    }
 
-                    if (obj instanceof TreeNode) {
-                        requestMap.put(var, node.getData());
-                    }
-                    else {
-                        requestMap.put(var, obj);
-                    }
-                    exportSelectedRow(context, table, node); // modified
-                }
+    @Override
+    protected void exportNode(FacesContext context, TreeTable table, TreeNode<?> node, boolean displayedOnly) {
+        withNodeState(context, table, node, () -> super.exportNode(context, table, node, displayedOnly));
+    }
+
+    @Override
+    public boolean isSelectionEmpty(TreeTable table) {
+        return StringUtil.isEmpty(table.getSelectedRowKeysAsString());
+    }
+
+    private void withNodeState(FacesContext context, TreeTable table, TreeNode<?> node, Runnable export) {
+        Map<String, Object> requestMap = context.getExternalContext().getRequestMap();
+        String nodeVar = table.getNodeVar();
+        boolean hasNodeVar = nodeVar != null && !nodeVar.isEmpty();
+        Object previousNodeVar = hasNodeVar
+                ? requestMap.getOrDefault(nodeVar, REQUEST_MAP_VALUE_NOT_PRESENT)
+                : REQUEST_MAP_VALUE_NOT_PRESENT;
+
+        try {
+            if (hasNodeVar) {
+                requestMap.put(nodeVar, node);
             }
-            else {
-                var node = findNodeByRowKey(table.getValue(), selectedRowKeys.get(0));
-                requestMap.put(var, selection);
-                if (LangUtils.isNotEmpty(nodeVar)) {
-                    requestMap.put(nodeVar, node);
-                }
-                exportSelectedRow(context, table, node); // modified
+            recordTreeLevel(node);
+            export.run();
+        }
+        finally {
+            if (hasNodeVar) {
+                restoreRequestMapValue(requestMap, nodeVar, previousNodeVar);
             }
         }
     }
 
+    @Override
+    protected void exportRowData(FacesContext context, TreeTable table, Object data) {
+        Map<String, Object> requestMap = context.getExternalContext().getRequestMap();
+        String var = table.getVar();
+        Object previousVar = requestMap.getOrDefault(var, REQUEST_MAP_VALUE_NOT_PRESENT);
+        try {
+            super.exportRowData(context, table, data);
+        }
+        finally {
+            restoreRequestMapValue(requestMap, var, previousVar);
+        }
+    }
 
-    private void exportSelectedRow(FacesContext context, TreeTable table, TreeNode<?> node) {
+    private static void restoreRequestMapValue(Map<String, Object> requestMap, String key, Object previousValue) {
+        if (previousValue == REQUEST_MAP_VALUE_NOT_PRESENT) {
+            requestMap.remove(key);
+        }
+        else {
+            requestMap.put(key, previousValue);
+        }
+    }
+
+    // NullAway: currentSheet is set by exportTable before nodes are exported.
+    @SuppressWarnings("NullAway")
+    private void recordTreeLevel(TreeNode<?> node) {
         int level = 0;
         TreeNode<?> parent = node.getParent();
         while (parent != null) {
             level++;
             parent = parent.getParent();
         }
-        exportRow(context, table, node, level);
-    }
 
-    @Override
-    public boolean isSelectionEmpty(TreeTable table) {
-        return StringUtil.isEmpty(table.getSelectedRowKeysAsString());
+        Map<String, List<@Nullable Object>> dataContainer = getDataContainer(currentSheet);
+        dataContainer.computeIfAbsent(TREE_LEVEL_KEY, ignore -> new ArrayList<>()).add(level);
     }
 
     @Override
@@ -304,74 +328,6 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
         }
     }
 
-    @Override
-    protected void exportRow(FacesContext context, TreeTable table, int rowIndex) {
-        Map<String, Object> requestMap = context.getExternalContext().getRequestMap();
-        TreeNode<?> currentNode = traverseTreeNode(table.getValue(), rowIndex).getKey();
-        var nodeVar = table.getNodeVar();
-        if (LangUtils.isNotEmpty(nodeVar)) {
-            requestMap.put(nodeVar, currentNode);
-        }
-
-        int level = 0;
-        TreeNode<?> node = currentNode;
-        while(true) {
-            if (node.getParent() == null) {
-                break;
-            }
-            node = node.getParent();
-            level++;
-        }
-
-        exportRow(context, table, currentNode, level, rowIndex);
-
-        if (LangUtils.isNotEmpty(nodeVar)) {
-            requestMap.remove(nodeVar);
-        }
-    }
-
-    private void exportRow(FacesContext context, TreeTable table, TreeNode<?> node, int level) {
-        exportRow(context, table, node, level, -1);
-    }
-
-    // NullAway: currentSheet is set by exportTable before rows are exported.
-    @SuppressWarnings("NullAway")
-    private void exportRow(FacesContext context, TreeTable table, TreeNode<?> node, int level, int rowIndex) {
-        Map<String, List<@Nullable Object>> dataContainer = getDataContainer(currentSheet);
-        dataContainer.computeIfAbsent(TREE_LEVEL_KEY, ignore -> new ArrayList<>()).add(level);
-
-        if (rowIndex == -1) {
-            // selectionOnly mode - detect rowIndex
-            rowIndex = resolveRowIndex(table, node);
-        }
-
-        super.exportRow(context, table, rowIndex);
-    }
-
-    private int resolveRowIndex(TreeTable table, TreeNode<?> node) {
-        Integer rowIndex = resolveRowIndexOrNull(table.getValue(), node, new MutableInt(-1));
-        if (rowIndex == null) {
-            throw new IllegalArgumentException("Node for rowKey " + node.getRowKey() + " is not found");
-        }
-        return rowIndex;
-    }
-
-    private static @Nullable Integer resolveRowIndexOrNull(TreeNode<?> currentNode, TreeNode<?> targetNode, MutableInt rowIndex) {
-        if (currentNode.getRowKey().equals(targetNode.getRowKey())) {
-            return rowIndex.getValue();
-        }
-        if (currentNode.getChildren() != null) {
-            for (TreeNode<?> childNode : currentNode.getChildren()) {
-                rowIndex.increment();
-                Integer foundIndex = resolveRowIndexOrNull(childNode, targetNode, rowIndex);
-                if (foundIndex != null) {
-                    return foundIndex;
-                }
-            }
-        }
-        return null;
-    }
-
     protected static TreeNode<?> findNodeByRowKey(TreeNode<?> node, String rowKey) {
         TreeNode<?> foundNode = findNodeByRowKeyOrNull(node, rowKey);
         if (foundNode == null) {
@@ -393,56 +349,6 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
             }
         }
         return null;
-    }
-
-    protected static Pair<TreeNode<?>, Integer> traverseTreeNode(TreeNode<?> node, int dataRowIndex) {
-        return Objects.requireNonNull(traverseTreeNode(node, new MutableInt(dataRowIndex + 1), 0), () -> "Node for dataRowIndex " + dataRowIndex + " is not found");
-    }
-
-    protected static @Nullable Pair<TreeNode<?>, Integer> traverseTreeNode(TreeNode<?> node, MutableInt rowIndex, int level) {
-
-        int index = rowIndex.getValue();
-        rowIndex.decrement();
-        if (index <= 0) {
-            return Pair.create(node, level);
-        }
-
-        if (node.getChildren() != null) {
-            @Nullable Pair<TreeNode<?>, Integer> returnNode = null;
-            for (TreeNode<?> childNode : node.getChildren()) {
-                returnNode = traverseTreeNode(childNode, rowIndex, level + 1);
-                if (returnNode != null) {
-                    break;
-                }
-            }
-            return returnNode;
-        }
-        else {
-            return null;
-        }
-
-    }
-
-    private static class MutableInt {
-
-        private int value;
-
-        public MutableInt(int value) {
-            super();
-            this.value = value;
-        }
-
-        public int getValue() {
-            return this.value;
-        }
-
-        public void decrement() {
-            value--;
-        }
-
-        public void increment() {
-            value++;
-        }
     }
 
     @Override

@@ -61,6 +61,24 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
     }
 
     @Test
+    void exportExcellaAjaxPageOnly(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        TreeNode<DataTypeCheck> childNode = parentNode.getChildren().get(0);
+
+        DataTypeCheck parentRecord1 = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord1 = (DataTypeCheck) childNode.getData();
+        DataTypeCheck parentRecord2 = (DataTypeCheck) backingBean.getRoot().getChildren().get(1).getData();
+        DataTypeCheck childRecord2 = (DataTypeCheck) backingBean.getRoot().getChildren().get(1).getChildren().get(0).getData();
+
+        page.commandLinkAjaxPageOnly.click();
+        PrimeSelenium.wait(1000);
+
+        assertFileContent(parentRecord1, childRecord1, parentRecord2, childRecord2, "tt-cars-ajax-nodevar-page-only.xlsx");
+    }
+
+    @Test
     void exportExcellaAjaxSelectionOnly(Page page) throws EncryptedDocumentException, IOException {
         BasicView backingBean = new BasicView();
         backingBean.initialize();
@@ -273,6 +291,9 @@ class TreeNodeVarTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportAjax")
         CommandLink commandLinkAjax;
+
+        @FindBy(id = "form:excellaExportAjaxPageOnly")
+        CommandLink commandLinkAjaxPageOnly;
 
         @FindBy(id = "form:excellaExportNonAjaxSelectionOnly")
         CommandLink commandLinkNonAjaxSelectionOnly;
