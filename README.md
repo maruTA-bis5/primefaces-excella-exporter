@@ -78,7 +78,9 @@ Versions 3.x to 6.x have Jakarta EE compatible versions. Please specify the `-ja
 |5.x|14.x|
 |6.x|15.x|
 
-For version 16.x and later, use the same version as the major version of PrimeFaces.  
+For version 16.x and later, use the same major version as PrimeFaces.
+
+Version 16.x requires PrimeFaces 16.0.1 or later because its TreeTable exporter relies on the API changes introduced in [primefaces/primefaces#15333](https://github.com/primefaces/primefaces/pull/15333); PrimeFaces 16.0.0 does not include these APIs.
 Starting from version 16.x, only Jakarta EE is supported.
 
 ## Development
