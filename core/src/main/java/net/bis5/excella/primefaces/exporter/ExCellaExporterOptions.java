@@ -90,12 +90,12 @@ public class ExCellaExporterOptions extends ExcelOptions {
         this.columnValueSeparator = Objects.requireNonNull(columnValueSeparator, "columnValueSeparator must not be null");
     }
 
-    private boolean exportPassword = true;
+    private boolean exportPassword = false;
 
     /**
      * Returns whether values from PrimeFaces Password components are exported as-is.
-     * The default is {@code true} for backward compatibility in 6.x and will change in a future version.
-     * Set this property explicitly when relying on a particular behavior.
+     * The default is {@code false}, so Password values are replaced with
+     * {@link #getPasswordReplacement()}. Set this property to {@code true} to export the values as-is.
      *
      * @return whether Password values are exported
      */
@@ -105,8 +105,7 @@ public class ExCellaExporterOptions extends ExcelOptions {
 
     /**
      * Sets whether values from PrimeFaces Password components are exported as-is.
-     * When {@code false}, Password values are replaced with {@link #getPasswordReplacement()}.
-     * Set this property explicitly when relying on a particular behavior.
+     * When {@code false} (the default), Password values are replaced with {@link #getPasswordReplacement()}.
      *
      * @param exportPassword whether Password values are exported as-is
      */
