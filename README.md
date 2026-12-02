@@ -66,6 +66,8 @@ This library provides the implementation of PrimeFaces' Exporter using [ExCella 
     ```
 
 ### Version matrix
+For version 6.x and earlier, select according to the following compatibility table.  
+Versions 3.x to 6.x have Jakarta EE compatible versions. Please specify the `-jakarta` suffix for the version.
 
 |primefaces-excella-exporter version|Compatible PrimeFaces version|
 |---|---|
@@ -75,6 +77,9 @@ This library provides the implementation of PrimeFaces' Exporter using [ExCella 
 |4.x|13.x|
 |5.x|14.x|
 |6.x|15.x|
+
+For version 16.x and later, use the same version as the major version of PrimeFaces.  
+Starting from version 16.x, only Jakarta EE is supported.
 
 ## Development
 - build
