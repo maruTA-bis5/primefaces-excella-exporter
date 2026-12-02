@@ -165,6 +165,9 @@
           <autoPublish>true</autoPublish>
 	  <publishingServerId>central</publishingServerId>
 	  <waitUntil>published</waitUntil>
+          <excludeArtifacts>
+            <excludeArtifact>primefaces-excella-exporter-test</excludeArtifact>
+          </excludeArtifacts>
         </configuration>
       </plugin>
     </plugins>
