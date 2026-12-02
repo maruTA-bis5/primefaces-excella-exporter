@@ -37,6 +37,11 @@
               <p:dataExporter type="excella" target="tbl" fileName="tt-cars-ajax-nodevar" />
           </p:commandLink>
           <br />
+          <p:commandLink id="excellaExportAjaxPageOnly" ajax="true">
+              <h:outputLabel>ExCella Reports (Ajax) / Page Only</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="tt-cars-ajax-nodevar-page-only" pageOnly="true" />
+          </p:commandLink>
+          <br />
           <p:commandLink id="excellaExportNonAjaxSelectionOnly" ajax="false">
               <h:outputLabel>ExCella Reports (non-Ajax SelectionOnly)</h:outputLabel>
               <p:dataExporter type="excella" target="tbl" fileName="tt-cars-non-ajax-nodevar-selection" selectionOnly="true" />
