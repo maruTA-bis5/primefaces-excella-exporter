@@ -153,6 +153,9 @@
         <version>0.8.0</version>
         <extensions>true</extensions>
         <configuration>
+          <excludeArtifacts>
+            <excludeArtifact>primefaces-excella-exporter-test</excludeArtifact>
+          </excludeArtifacts>
           <autoPublish>true</autoPublish>
 	  <publishingServerId>central</publishingServerId>
 	  <waitUntil>published</waitUntil>
