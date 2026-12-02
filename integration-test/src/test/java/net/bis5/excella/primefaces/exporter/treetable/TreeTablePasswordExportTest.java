@@ -25,16 +25,18 @@ class TreeTablePasswordExportTest extends AbstractPrimePageTest {
 
     @Test
     void exportsAllRowsWithEachPasswordPolicy(Page page) throws IOException {
-        clickAndAssertExport(page.allDefault, "password-treetable-all-default.xlsx", 3, false, "", " ");
+        clickAndAssertExport(page.allDefault, "password-treetable-all-default.xlsx", 3, true, "", " ");
         clickAndAssertExport(page.allMasked, "password-treetable-all-masked.xlsx", 3, true, "", " | ");
         clickAndAssertExport(page.allCustom, "password-treetable-all-custom.xlsx", 3, true, "MASKED", " | ");
+        clickAndAssertExport(page.allExported, "password-treetable-all-exported.xlsx", 3, false, "", " | ");
     }
 
     @Test
     void exportsCurrentPageWithEachPasswordPolicy(Page page) throws IOException {
-        clickAndAssertExport(page.pageDefault, "password-treetable-page-default.xlsx", 1, false, "", " ");
+        clickAndAssertExport(page.pageDefault, "password-treetable-page-default.xlsx", 1, true, "", " ");
         clickAndAssertExport(page.pageMasked, "password-treetable-page-masked.xlsx", 1, true, "", " | ");
         clickAndAssertExport(page.pageCustom, "password-treetable-page-custom.xlsx", 1, true, "MASKED", " | ");
+        clickAndAssertExport(page.pageExported, "password-treetable-page-exported.xlsx", 1, false, "", " | ");
     }
 
     @Test
@@ -42,9 +44,10 @@ class TreeTablePasswordExportTest extends AbstractPrimePageTest {
         page.firstNode.findElement(By.cssSelector(".ui-chkbox-box")).click();
         PrimeSelenium.wait(1000);
 
-        clickAndAssertExport(page.selectionDefault, "password-treetable-selection-default.xlsx", 1, false, "", " ");
+        clickAndAssertExport(page.selectionDefault, "password-treetable-selection-default.xlsx", 1, true, "", " ");
         clickAndAssertExport(page.selectionMasked, "password-treetable-selection-masked.xlsx", 1, true, "", " | ");
         clickAndAssertExport(page.selectionCustom, "password-treetable-selection-custom.xlsx", 1, true, "MASKED", " | ");
+        clickAndAssertExport(page.selectionExported, "password-treetable-selection-exported.xlsx", 1, false, "", " | ");
     }
 
     private void clickAndAssertExport(CommandLink link, String fileName, int dataRowCount,
@@ -67,6 +70,9 @@ class TreeTablePasswordExportTest extends AbstractPrimePageTest {
         @FindBy(id = "form:allCustom")
         CommandLink allCustom;
 
+        @FindBy(id = "form:allExported")
+        CommandLink allExported;
+
         @FindBy(id = "form:pageDefault")
         CommandLink pageDefault;
 
@@ -76,6 +82,9 @@ class TreeTablePasswordExportTest extends AbstractPrimePageTest {
         @FindBy(id = "form:pageCustom")
         CommandLink pageCustom;
 
+        @FindBy(id = "form:pageExported")
+        CommandLink pageExported;
+
         @FindBy(id = "form:selectionDefault")
         CommandLink selectionDefault;
 
@@ -84,6 +93,9 @@ class TreeTablePasswordExportTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:selectionCustom")
         CommandLink selectionCustom;
+
+        @FindBy(id = "form:selectionExported")
+        CommandLink selectionExported;
 
         @FindBy(id = "form:tbl_node_0")
         WebElement firstNode;

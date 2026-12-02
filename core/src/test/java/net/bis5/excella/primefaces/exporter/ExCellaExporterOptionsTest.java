@@ -69,11 +69,20 @@ class ExCellaExporterOptionsTest {
     }
 
     @Test
-    void defaultsToExportingPasswordValues() {
+    void defaultsToNotExportingPasswordValues() {
         ExCellaExporterOptions options = new ExCellaExporterOptions();
 
-        assertTrue(options.isExportPassword());
+        assertFalse(options.isExportPassword());
         assertEquals("", options.getPasswordReplacement());
+    }
+
+    @Test
+    void enablesPasswordExportExplicitly() {
+        ExCellaExporterOptions options = new ExCellaExporterOptions();
+
+        options.setExportPassword(true);
+
+        assertTrue(options.isExportPassword());
     }
 
     @Test

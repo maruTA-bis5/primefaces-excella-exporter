@@ -75,6 +75,13 @@ public class PasswordExportView implements Serializable {
         this.treeSelection = treeSelection;
     }
 
+    public ExCellaExporterOptions getExportedOptions() {
+        ExCellaExporterOptions options = new ExCellaExporterOptions();
+        options.setExportPassword(true);
+        options.setColumnValueSeparator(" | ");
+        return options;
+    }
+
     public ExCellaExporterOptions getMaskedOptions() {
         ExCellaExporterOptions options = new ExCellaExporterOptions();
         options.setExportPassword(false);

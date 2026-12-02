@@ -25,16 +25,18 @@ class DataTablePasswordExportTest extends AbstractPrimePageTest {
 
     @Test
     void exportsAllRowsWithEachPasswordPolicy(Page page) throws IOException {
-        clickAndAssertExport(page.allDefault, "password-datatable-all-default.xlsx", 3, false, "", " ");
+        clickAndAssertExport(page.allDefault, "password-datatable-all-default.xlsx", 3, true, "", " ");
         clickAndAssertExport(page.allMasked, "password-datatable-all-masked.xlsx", 3, true, "", " | ");
         clickAndAssertExport(page.allCustom, "password-datatable-all-custom.xlsx", 3, true, "MASKED", " | ");
+        clickAndAssertExport(page.allExported, "password-datatable-all-exported.xlsx", 3, false, "", " | ");
     }
 
     @Test
     void exportsCurrentPageWithEachPasswordPolicy(Page page) throws IOException {
-        clickAndAssertExport(page.pageDefault, "password-datatable-page-default.xlsx", 1, false, "", " ");
+        clickAndAssertExport(page.pageDefault, "password-datatable-page-default.xlsx", 1, true, "", " ");
         clickAndAssertExport(page.pageMasked, "password-datatable-page-masked.xlsx", 1, true, "", " | ");
         clickAndAssertExport(page.pageCustom, "password-datatable-page-custom.xlsx", 1, true, "MASKED", " | ");
+        clickAndAssertExport(page.pageExported, "password-datatable-page-exported.xlsx", 1, false, "", " | ");
     }
 
     @Test
@@ -42,9 +44,10 @@ class DataTablePasswordExportTest extends AbstractPrimePageTest {
         page.tableBody.findElement(By.cssSelector("tr td:nth-child(2)")).click();
         PrimeSelenium.wait(1000);
 
-        clickAndAssertExport(page.selectionDefault, "password-datatable-selection-default.xlsx", 1, false, "", " ");
+        clickAndAssertExport(page.selectionDefault, "password-datatable-selection-default.xlsx", 1, true, "", " ");
         clickAndAssertExport(page.selectionMasked, "password-datatable-selection-masked.xlsx", 1, true, "", " | ");
         clickAndAssertExport(page.selectionCustom, "password-datatable-selection-custom.xlsx", 1, true, "MASKED", " | ");
+        clickAndAssertExport(page.selectionExported, "password-datatable-selection-exported.xlsx", 1, false, "", " | ");
     }
 
     private void clickAndAssertExport(CommandLink link, String fileName, int dataRowCount,
@@ -67,6 +70,9 @@ class DataTablePasswordExportTest extends AbstractPrimePageTest {
         @FindBy(id = "form:allCustom")
         CommandLink allCustom;
 
+        @FindBy(id = "form:allExported")
+        CommandLink allExported;
+
         @FindBy(id = "form:pageDefault")
         CommandLink pageDefault;
 
@@ -76,6 +82,9 @@ class DataTablePasswordExportTest extends AbstractPrimePageTest {
         @FindBy(id = "form:pageCustom")
         CommandLink pageCustom;
 
+        @FindBy(id = "form:pageExported")
+        CommandLink pageExported;
+
         @FindBy(id = "form:selectionDefault")
         CommandLink selectionDefault;
 
@@ -84,6 +93,9 @@ class DataTablePasswordExportTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:selectionCustom")
         CommandLink selectionCustom;
+
+        @FindBy(id = "form:selectionExported")
+        CommandLink selectionExported;
 
         @FindBy(id = "form:tbl_data")
         WebElement tableBody;
