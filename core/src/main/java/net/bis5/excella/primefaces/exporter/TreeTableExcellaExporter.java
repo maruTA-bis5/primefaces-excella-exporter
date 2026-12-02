@@ -183,19 +183,6 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
         }
     }
 
-    @Override
-    protected void exportRowData(FacesContext context, TreeTable table, Object data) {
-        Map<String, Object> requestMap = context.getExternalContext().getRequestMap();
-        String var = table.getVar();
-        Object previousVar = requestMap.getOrDefault(var, REQUEST_MAP_VALUE_NOT_PRESENT);
-        try {
-            super.exportRowData(context, table, data);
-        }
-        finally {
-            restoreRequestMapValue(requestMap, var, previousVar);
-        }
-    }
-
     private static void restoreRequestMapValue(Map<String, Object> requestMap, String key, Object previousValue) {
         if (previousValue == REQUEST_MAP_VALUE_NOT_PRESENT) {
             requestMap.remove(key);
