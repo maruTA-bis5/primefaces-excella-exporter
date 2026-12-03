@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [ 16.x ]
+    branches: [ 17.x ]
   pull_request:
     types: [opened, synchronize, reopened]
 
