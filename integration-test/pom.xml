@@ -3,7 +3,7 @@
   <parent>
     <groupId>net.bis5.excella</groupId>
     <artifactId>primefaces-excella-exporter-parent</artifactId>
-    <version>16.0.0-SNAPSHOT</version>
+    <version>16.0.0</version>
   </parent>
   <artifactId>primefaces-excella-exporter-test</artifactId>
 
@@ -24,7 +24,7 @@
     <dependency>
       <groupId>net.bis5.excella</groupId>
       <artifactId>primefaces-excella-exporter</artifactId>
-      <version>16.0.0-SNAPSHOT</version>
+      <version>16.0.0</version>
     </dependency>
     <dependency>
       <groupId>org.bbreak.excella</groupId>
