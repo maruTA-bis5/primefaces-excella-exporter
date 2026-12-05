@@ -280,8 +280,24 @@ interface ExCellaExporter<T extends UITable<?>> {
         // FaceletContext at view build time, so variables such as ui:param can be resolved only this way. (#50)
         try {
             String rendered = TextCapturingResponseWriter.capture(context, component);
-            // the raw text passed as value is trimmed, so trim the rendered text likewise
-            return rendered != null && !rendered.isBlank() ? removeTags(rendered.strip()) : null;
+            if (rendered == null) {
+                return null;
+            }
+            // Remove only the literal whitespace around the raw text (the value argument is the trimmed raw text);
+            // whitespace in the value of an EL expression is kept, as the previous evaluation did.
+            String raw = component.toString();
+            int leading = 0;
+            while (leading < raw.length() && raw.charAt(leading) <= ' ') {
+                leading++;
+            }
+            int trailing = 0;
+            while (trailing < raw.length() - leading && raw.charAt(raw.length() - 1 - trailing) <= ' ') {
+                trailing++;
+            }
+            if (leading + trailing <= rendered.length()) {
+                rendered = rendered.substring(leading, rendered.length() - trailing);
+            }
+            return rendered.isEmpty() ? null : removeTags(rendered);
         } catch (IOException | RuntimeException e) {
             // fall back to evaluating the raw text against the current EL context
         }

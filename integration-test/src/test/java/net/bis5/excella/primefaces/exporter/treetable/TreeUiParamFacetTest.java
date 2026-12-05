@@ -71,6 +71,7 @@ class TreeUiParamFacetTest extends AbstractPrimePageTest {
                 () -> assertHeaderCell(0, headerRow.getCell(0), "Header Text"),
                 () -> assertHeaderCell(1, headerRow.getCell(1), "Header Facet"),
                 () -> assertEquals("Cell Text", dataRow.getCell(1).getStringCellValue(), "Data cell"),
+                () -> assertEquals("  Padded Text  ", dataRow.getCell(2).getStringCellValue(), "whitespace in an EL value is kept"),
                 () -> assertHeaderCell(0, footerRow.getCell(0), "Footer Text"),
                 () -> assertHeaderCell(1, footerRow.getCell(1), "Footer Facet")
             );

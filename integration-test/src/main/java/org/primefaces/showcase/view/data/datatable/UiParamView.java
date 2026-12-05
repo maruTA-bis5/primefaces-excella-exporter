@@ -15,7 +15,8 @@ public class UiParamView implements Serializable {
             "footerText", "Footer Text",
             "headerFacet", "Header Facet",
             "footerFacet", "Footer Facet",
-            "cell", "Cell Text");
+            "cell", "Cell Text",
+            "padded", "  Padded Text  ");
 
     public Map<String, String> getMessages() {
         return messages;
