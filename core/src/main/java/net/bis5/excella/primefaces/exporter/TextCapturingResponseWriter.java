@@ -32,17 +32,18 @@ class TextCapturingResponseWriter extends ResponseWriter {
      * @throws IOException if encoding fails
      */
     static @Nullable String capture(FacesContext context, UIComponent component) throws IOException {
-        TextCapturingResponseWriter writer = new TextCapturingResponseWriter();
-        // Do not replace the writer of the real FacesContext: it cannot be reset to null afterwards.
-        FacesContext capturingContext = new FacesContextWrapper(context) {
-            @Override
-            public ResponseWriter getResponseWriter() {
-                return writer;
-            }
-        };
-        component.encodeBegin(capturingContext);
-        component.encodeEnd(capturingContext);
-        return writer.text.length() == 0 ? null : writer.text.toString();
+        try (TextCapturingResponseWriter writer = new TextCapturingResponseWriter()) {
+            // Do not replace the writer of the real FacesContext: it cannot be reset to null afterwards.
+            FacesContext capturingContext = new FacesContextWrapper(context) {
+                @Override
+                public ResponseWriter getResponseWriter() {
+                    return writer;
+                }
+            };
+            component.encodeBegin(capturingContext);
+            component.encodeEnd(capturingContext);
+            return writer.text.length() == 0 ? null : writer.text.toString();
+        }
     }
 
     @Override
