@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:sc="http://primefaces.org/ui/showcase"
+      lang="en">
+
+    <h:head>
+        <f:facet name="first">
+            <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+            <meta name="apple-mobile-web-app-capable" content="yes"/>
+        </f:facet>
+        <title>PrimeFaces Showcase</title>
+
+        <!-- For Community Themes except 'Luna' and 'Nova' theme -->
+        <h:outputStylesheet name="primeicons/primeicons.css" library="primefaces"/>
+
+        <h:outputScript name="jquery/jquery.js" library="primefaces"/>
+        <h:outputScript name="jquery/jquery-plugins.js" library="primefaces"/>
+        <h:outputScript name="script/nanoscroller.js" library="showcase"/>
+    </h:head>
+
+    <h:body>
+      <ui:param name="messages" value="#{dtUiParamView.messages}" />
+      <h:form id="form">
+          <p:commandLink id="excellaExportNonAjax" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax)</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="tt-ui-param-facet-non-ajax" />
+          </p:commandLink>
+          <br />
+          <p:commandLink id="excellaExportAjax" ajax="true">
+              <h:outputLabel>ExCella Reports (Ajax)</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="tt-ui-param-facet-ajax" />
+          </p:commandLink>
+
+          <p:treeTable id="tbl" var="row" value="#{ttBasicView.root}">
+              <p:column headerText="#{messages.headerText}" footerText="#{messages.footerText}">
+                  <h:outputText value="#{row.stringProperty}" />
+              </p:column>
+              <p:column>
+                  <f:facet name="header">
+                      #{messages.headerFacet}
+                  </f:facet>
+                  <f:facet name="footer">
+                      #{messages.footerFacet}
+                  </f:facet>
+                  #{messages.cell}
+              </p:column>
+              <p:column headerText="Padded">
+                  #{messages.padded}
+              </p:column>
+          </p:treeTable>
+
+          <p:commandLink id="excellaExportIncludeNonAjax" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax) / ui:include</h:outputLabel>
+              <p:dataExporter type="excella" target="tblIncluded" fileName="tt-ui-param-facet-include-non-ajax" />
+          </p:commandLink>
+          <br />
+          <p:commandLink id="excellaExportIncludeAjax" ajax="true">
+              <h:outputLabel>ExCella Reports (Ajax) / ui:include</h:outputLabel>
+              <p:dataExporter type="excella" target="tblIncluded" fileName="tt-ui-param-facet-include-ajax" />
+          </p:commandLink>
+          <!--
+            Issue #50 reproduces only when the ui:param is passed to an included page (or a template).
+            A ui:param declared directly in this page resolves even without the fix, so the table that
+            reproduces the issue lives in a separate file and receives the ui:param through ui:include.
+            The table "tbl" above covers the ui:param declared directly in this page.
+          -->
+          <ui:include src="uiParamFacetTable.xhtml">
+              <ui:param name="includedMessages" value="#{dtUiParamView.messages}" />
+          </ui:include>
+      </h:form>
+    </h:body>
+
+</html>
