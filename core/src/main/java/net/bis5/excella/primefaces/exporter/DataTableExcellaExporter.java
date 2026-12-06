@@ -68,13 +68,15 @@ public class DataTableExcellaExporter extends DataTableExporter<ReportBook, ExCe
     }
 
     /**
-     * Returns the listeners registered through {@link #addListener(ReportProcessListener)}.
+     * Returns a read-only view of the listeners registered through {@link #addListener(ReportProcessListener)},
+     * including the per-sheet style listeners registered by this exporter.
      *
-     * @return a read-only view of the registered listeners
-     * @deprecated Only listeners registered via {@link #addListener(ReportProcessListener)} are returned,
-     *             and the returned list is read-only (modifying it throws {@link UnsupportedOperationException}).
+     * @return a read-only, live view of the registered listeners
+     * @deprecated Listeners are now managed per processing phase and this method is scheduled for removal.
      *             Register listeners with {@link #addListener(ReportProcessListener)} or the phase-specific
-     *             {@code add*ParseListener} methods instead.
+     *             {@code add*ParseListener} methods instead. Note that the returned list cannot be modified
+     *             ({@link UnsupportedOperationException} is thrown); unlike earlier versions, adding to it
+     *             does not register a listener.
      */
     @Deprecated(since = "16.0.1", forRemoval = true)
     @SuppressWarnings("java:S1133")
