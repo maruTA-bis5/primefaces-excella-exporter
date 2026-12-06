@@ -44,7 +44,6 @@ import org.bbreak.excella.core.listener.PreSheetParseListener;
 import org.bbreak.excella.reports.exporter.ExcelExporter;
 import org.bbreak.excella.reports.listener.PostBookParseListener;
 import org.bbreak.excella.reports.listener.PreBookParseListener;
-import org.bbreak.excella.reports.listener.ReportProcessAdaptor;
 import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.bbreak.excella.reports.model.ConvertConfiguration;
 import org.bbreak.excella.reports.model.ReportBook;
@@ -110,7 +109,7 @@ interface ExCellaExporter<T extends UITable<?>> {
         addPreSheetParseListener(listener);
         addPostSheetParseListener(listener);
         addPostBookParseListener(listener);
-    };
+    }
     void addPreBookParseListener(PreBookParseListener listener);
     void addPreSheetParseListener(PreSheetParseListener listener);
     void addPostSheetParseListener(PostSheetParseListener listener);
