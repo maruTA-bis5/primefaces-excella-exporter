@@ -174,7 +174,9 @@ interface ExCellaExporter<T extends UITable<?>> {
         reportSheet.addParam(null, DATA_CONTAINER_KEY, dataContainer);
 
         List<@Nullable Object> columnHeader = new ArrayList<>();
-        exportFacet(facesContext, table, ColumnType.HEADER, reportSheet, columnHeader);
+        if (getExportConfiguration().isExportHeader()) {
+            exportFacet(facesContext, table, ColumnType.HEADER, reportSheet, columnHeader);
+        }
 
         if (getExportConfiguration().isPageOnly()) {
             exportPageOnly(facesContext, table, getExportConfiguration());
@@ -185,7 +187,9 @@ interface ExCellaExporter<T extends UITable<?>> {
         }
 
         List<@Nullable Object> columnFooter = new ArrayList<>();
-        exportFacet(facesContext, table, ColumnType.FOOTER, reportSheet, columnFooter);
+        if (getExportConfiguration().isExportFooter()) {
+            exportFacet(facesContext, table, ColumnType.FOOTER, reportSheet, columnFooter);
+        }
 
         reportSheet.removeParam(null, DATA_CONTAINER_KEY);
 

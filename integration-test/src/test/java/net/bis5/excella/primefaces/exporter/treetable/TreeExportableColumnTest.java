@@ -1,5 +1,6 @@
 package net.bis5.excella.primefaces.exporter.treetable;
 
+import static net.bis5.excella.primefaces.exporter.Assertions.assertBlankCells;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertCell;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertExportArea;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertHeaderCell;
@@ -105,6 +106,106 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
         assertFileContent(parentRecord, childRecord, "exportable-tt-cars-non-ajax-visible.xlsx", true);
     }
 
+    @Test
+    void exportExcellaAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        DataTypeCheck parentRecord = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord = (DataTypeCheck) parentNode.getChildren().get(0).getData();
+
+        page.commandLinkAjaxNoHeader.click();
+        PrimeSelenium.wait(1000);
+
+        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-ajax-no-header.xlsx", false, true);
+    }
+
+    @Test
+    void exportExcellaNonAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        DataTypeCheck parentRecord = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord = (DataTypeCheck) parentNode.getChildren().get(0).getData();
+
+        page.commandLinkNonAjaxNoHeader.getRoot().click();
+
+        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-non-ajax-no-header.xlsx", false, true);
+    }
+
+    @Test
+    void exportExcellaAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        DataTypeCheck parentRecord = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord = (DataTypeCheck) parentNode.getChildren().get(0).getData();
+
+        page.commandLinkAjaxNoFooter.click();
+        PrimeSelenium.wait(1000);
+
+        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-ajax-no-footer.xlsx", true, false);
+    }
+
+    @Test
+    void exportExcellaNonAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        DataTypeCheck parentRecord = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord = (DataTypeCheck) parentNode.getChildren().get(0).getData();
+
+        page.commandLinkNonAjaxNoFooter.getRoot().click();
+
+        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-non-ajax-no-footer.xlsx", true, false);
+    }
+
+    private void assertFileContentWithoutHeaderFooter(DataTypeCheck parentRecord, DataTypeCheck childRecord, String outputFileName, boolean exportHeader, boolean exportFooter) throws EncryptedDocumentException, IOException {
+        Path localFile = Download.downloadFileToLocal(outputFileName);
+        try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
+            Sheet sheet = workbook.getSheetAt(0);
+            List<String> headers = Arrays.asList("String", "invisible", "j.u.Date (date)");
+
+            Row headerRow = sheet.getRow(0);
+            Row parentNodeRow = sheet.getRow(1);
+            Row childNodeRow = sheet.getRow(2);
+            Row footerRow = sheet.getRow(3);
+
+            assertAll(
+                () -> {
+                    if (exportHeader) {
+                        for (int i = 0; i < headers.size(); i++) {
+                            assertHeaderCell(i, headerRow.getCell(i), headers.get(i));
+                        }
+                    } else {
+                        assertBlankCells("Header row", headerRow, 0, headers.size() - 1);
+                    }
+                },
+                () -> assertAll("Parent node row",
+                    () -> assertEquals(0, parentNodeRow.getCell(0).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("String cell", parentNodeRow.getCell(0), CellType.STRING, ValueType.STRING, parentRecord.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertCell("invisible cell", parentNodeRow.getCell(1), CellType.STRING, ValueType.STRING, "invisible cell", Cell::getStringCellValue),
+                    () -> assertCell("Date cell", parentNodeRow.getCell(2), CellType.NUMERIC, ValueType.DATE, parentRecord.getDateProperty(), Cell::getDateCellValue)
+                ),
+                () -> assertAll("Child node row",
+                    () -> assertEquals(1, childNodeRow.getCell(0).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("String cell", childNodeRow.getCell(0), CellType.STRING, ValueType.STRING, childRecord.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertCell("invisible cell", childNodeRow.getCell(1), CellType.STRING, ValueType.STRING, "invisible cell", Cell::getStringCellValue),
+                    () -> assertCell("Date cell", childNodeRow.getCell(2), CellType.NUMERIC, ValueType.DATE, childRecord.getDateProperty(), Cell::getDateCellValue)
+                ),
+                () -> {
+                    if (exportFooter) {
+                        for (int i = 0; i < headers.size(); i++) {
+                            assertHeaderCell(i, footerRow.getCell(i), headers.get(i));
+                        }
+                    } else {
+                        assertBlankCells("Footer row", footerRow, 0, headers.size() - 1);
+                    }
+                }
+            );
+        }
+    }
+
     private void assertFileContent(DataTypeCheck parentRecord, DataTypeCheck childRecord, String outputFileName, boolean visibleOnly) throws EncryptedDocumentException, IOException {
         Path localFile = Download.downloadFileToLocal(outputFileName);
         try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
@@ -177,6 +278,18 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportAjaxVisibleOnly")
         CommandLink commandLinkAjaxVisibleOnly;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoHeader")
+        CommandLink commandLinkNonAjaxNoHeader;
+
+        @FindBy(id = "form:excellaExportAjaxNoHeader")
+        CommandLink commandLinkAjaxNoHeader;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoFooter")
+        CommandLink commandLinkNonAjaxNoFooter;
+
+        @FindBy(id = "form:excellaExportAjaxNoFooter")
+        CommandLink commandLinkAjaxNoFooter;
 
         @Override
         public String getLocation() {

@@ -51,6 +51,31 @@
           </p:commandLink>
 
           <br />
+          <p:commandLink id="excellaExportNonAjaxNoHeader" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax) / No Header</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="exportable-tt-cars-non-ajax-no-header"
+                exportHeader="false" />
+          </p:commandLink>
+          <br />
+          <p:commandLink id="excellaExportAjaxNoHeader" ajax="true">
+              <h:outputLabel>ExCella Reports (Ajax) / No Header</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="exportable-tt-cars-ajax-no-header"
+                exportHeader="false" />
+          </p:commandLink>
+          <br />
+          <p:commandLink id="excellaExportNonAjaxNoFooter" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax) / No Footer</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="exportable-tt-cars-non-ajax-no-footer"
+                exportFooter="false" />
+          </p:commandLink>
+          <br />
+          <p:commandLink id="excellaExportAjaxNoFooter" ajax="true">
+              <h:outputLabel>ExCella Reports (Ajax) / No Footer</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="exportable-tt-cars-ajax-no-footer"
+                exportFooter="false" />
+          </p:commandLink>
+
+          <br />
           <p:commandButton value="toggle" type="button" />
           <p:columnToggler trigger="@previous" datasource="tbl" />
 

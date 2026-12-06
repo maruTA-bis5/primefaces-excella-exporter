@@ -9,6 +9,7 @@ import java.util.function.Function;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddress;
 
@@ -38,6 +39,21 @@ public class Assertions {
 
     public static void assertBlankCell(String description, Cell cell) {
         assertEquals(CellType.BLANK, cell.getCellType(), () -> description + ": Cell[" + cell.getAddress() + "] is not blank");
+    }
+
+    /**
+     * Assert that the cells in the given range are blank (the row itself may be absent).
+     */
+    public static void assertBlankCells(String description, Row row, int fromColIndex, int toColIndex) {
+        if (row == null) {
+            return;
+        }
+        for (int i = fromColIndex; i <= toColIndex; i++) {
+            Cell cell = row.getCell(i);
+            if (cell != null) {
+                assertBlankCell(description, cell);
+            }
+        }
     }
 
     public static void assertExportArea(Sheet sheet, int expectedFirstRowIndex, int expectedLastRowIndex, int expectedFirstColIndex, int expectedLastColIndex) {
