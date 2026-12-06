@@ -276,10 +276,52 @@ interface ExCellaExporter<T extends UITable<?>> {
     String getComponentValue(FacesContext context, UIComponent component);
 
     default @Nullable String exportUIInstructionsValue(FacesContext context, UIComponent component, String value) {
-        // evaluate el expr
+        String raw = component.toString();
+        if (raw.contains("#{") || raw.contains("${")) {
+            // Render the instructions instead of re-parsing the raw text: their EL expressions were bound to the
+            // FaceletContext at view build time, so variables such as ui:param can be resolved only this way. (#50)
+            // Literal-only text keeps the raw-text path below, because rendering may compress its whitespace.
+            try {
+                String rendered = TextCapturingResponseWriter.capture(context, component);
+                return rendered == null ? null : stripLiteralWhitespace(raw, rendered);
+            } catch (IOException | RuntimeException e) {
+                // fall back to evaluating the raw text against the current EL context
+            }
+        }
         ValueExpression ve = context.getApplication().getExpressionFactory().createValueExpression(context.getELContext(), value, Object.class);
         Object objValue = ve.getValue(context.getELContext());
         return objValue != null ? removeTags(String.valueOf(objValue)) : null;
+    }
+
+    /**
+     * Remove the literal whitespace around the raw text of UIInstructions from its rendered text, keeping
+     * whitespace that comes from the value of an EL expression. (The value passed to
+     * {@link #exportUIInstructionsValue} is the trimmed raw text.) At most as many characters as the raw text has
+     * are removed, and only whitespace, in case rendering compressed the literal whitespace.
+     *
+     * @param raw raw text of the UIInstructions
+     * @param rendered rendered text of the UIInstructions
+     * @return the rendered text without the surrounding literal whitespace and invisible tags, or {@code null} if empty
+     */
+    private @Nullable String stripLiteralWhitespace(String raw, String rendered) {
+        int leading = 0;
+        while (leading < raw.length() && raw.charAt(leading) <= ' ') {
+            leading++;
+        }
+        int trailing = 0;
+        while (trailing < raw.length() - leading && raw.charAt(raw.length() - 1 - trailing) <= ' ') {
+            trailing++;
+        }
+        int begin = 0;
+        while (begin < leading && begin < rendered.length() && rendered.charAt(begin) <= ' ') {
+            begin++;
+        }
+        int end = rendered.length();
+        while (rendered.length() - end < trailing && end > begin && rendered.charAt(end - 1) <= ' ') {
+            end--;
+        }
+        String text = rendered.substring(begin, end);
+        return text.isEmpty() ? null : removeTags(text);
     }
 
     /**

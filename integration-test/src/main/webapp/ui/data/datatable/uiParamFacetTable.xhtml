@@ -1,0 +1,23 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+      <p:dataTable id="tblIncluded" var="row" value="#{dtBasicView.dataTypes}">
+          <p:column headerText="#{includedMessages.headerText}" footerText="#{includedMessages.footerText}">
+              <h:outputText value="#{row.stringProperty}" />
+          </p:column>
+          <p:column>
+              <f:facet name="header">
+                  #{includedMessages.headerFacet}
+              </f:facet>
+              <f:facet name="footer">
+                  #{includedMessages.footerFacet}
+              </f:facet>
+              #{includedMessages.cell}
+          </p:column>
+          <p:column headerText="Padded">
+              #{includedMessages.padded}
+          </p:column>
+      </p:dataTable>
+</ui:composition>
