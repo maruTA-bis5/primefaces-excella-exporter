@@ -1,5 +1,6 @@
 package net.bis5.excella.primefaces.exporter.datatable;
 
+import static net.bis5.excella.primefaces.exporter.Assertions.assertBlankCells;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertCell;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertExportArea;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertMergedRegion;
@@ -178,6 +179,35 @@ class DynamicColumnsTest extends AbstractPrimePageTest {
         }
     }
 
+    @Test
+    void exportExcellaNonAjaxNoGroupNoHeaderFooter(Page page) throws EncryptedDocumentException, IOException {
+        var backingBean = new DynamicColumnsView();
+        backingBean.init();
+        List<String> rows = backingBean.getRows();
+
+        CommandLink link = page.commandLinkNonAjaxNoGroupNoHeaderFooter;
+        link.getRoot().click();
+        PrimeSelenium.wait(1000);
+
+        Path localFile = Download.downloadFileToLocal("dynamic-no-group-non-ajax-no-header-footer.xlsx");
+        try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
+            Sheet sheet = workbook.getSheetAt(0);
+
+            Row headerRow = sheet.getRow(0);
+            Row footerRow = sheet.getRow(rows.size() + 1);
+
+            assertAll(
+                () -> assertBlankCells("Header row", headerRow, 0, 4),
+                () -> assertAll(IntStream.range(0, rows.size()).boxed().flatMap(r -> {
+                    int rownum = /*blank header*/1 + r;
+                    return IntStream.range(0, 5).mapToObj(i -> (() -> assertCell("data row: " + r + " col:" +  i, sheet.getRow(rownum).getCell(i), CellType.STRING, ValueType.STRING, rows.get(r) + ":" + i, Cell::getStringCellValue)));
+                })),
+                () -> assertBlankCells("Footer row", footerRow, 0, 4),
+                () -> assertExportArea(sheet, 0, rows.size() + 1, 0, 4)
+            );
+        }
+    }
+
     public static class Page extends AbstractPrimePage {
 
         @FindBy(id = "form:excellaExportNonAjaxRepeat")
@@ -197,6 +227,9 @@ class DynamicColumnsTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportAjaxNoGroup")
         CommandLink commandLinkAjaxNoGroup;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoGroupNoHeaderFooter")
+        CommandLink commandLinkNonAjaxNoGroupNoHeaderFooter;
 
         @Override
         public String getLocation() {

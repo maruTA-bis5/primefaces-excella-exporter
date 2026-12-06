@@ -131,6 +131,13 @@
               <p:dataExporter type="excella" target="tbl3" fileName="dynamic-no-group-ajax" />
           </p:commandLink>
 
+          <br />
+          <p:commandLink id="excellaExportNonAjaxNoGroupNoHeaderFooter" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax) / No Header and Footer</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl3" fileName="dynamic-no-group-non-ajax-no-header-footer"
+                exportHeader="false" exportFooter="false" />
+          </p:commandLink>
+
           <p:dataTable id="tbl3" var="row" value="#{dtDynamicColumnsView.rows}">
             <p:columns value="#{[0,1,2,3,4]}" var="col" headerText="hd #{col}" footerText="ft #{col}">
               <h:outputText value="#{row}:#{col}" />

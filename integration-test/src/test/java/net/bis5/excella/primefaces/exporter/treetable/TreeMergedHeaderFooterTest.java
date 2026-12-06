@@ -1,11 +1,13 @@
 package net.bis5.excella.primefaces.exporter.treetable;
 
+import static net.bis5.excella.primefaces.exporter.Assertions.assertBlankCells;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertCell;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertExportArea;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertHeaderCell;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertMergedRegion;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -151,6 +153,105 @@ class TreeMergedHeaderFooterTest extends AbstractPrimePageTest {
     }
 
     @Test
+    void exportExcellaNonAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
+        var backingBean = new MergedHeaderFooterView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        TreeNode<DataTypeCheck> childNode = parentNode.getChildren().get(0);
+        DataTypeCheck parentRecord1 = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord1 = (DataTypeCheck) childNode.getData();
+        DataTypeCheck parentRecord2 = (DataTypeCheck) backingBean.getRoot().getChildren().get(1).getData();
+        DataTypeCheck childRecord2 = (DataTypeCheck) backingBean.getRoot().getChildren().get(1).getChildren().get(0).getData();
+
+        page.commandLinkNonAjaxNoHeader.getRoot().click();
+
+        Path localFile = Download.downloadFileToLocal("tt-merged-hf-non-ajax-no-header.xlsx");
+        try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
+            Sheet sheet = workbook.getSheetAt(0);
+
+            Row blankHeaderRow = sheet.getRow(ROW_OFFSET + 0);
+            Row parentNode1Row = sheet.getRow(ROW_OFFSET + 1);
+            Row childNode1Row = sheet.getRow(ROW_OFFSET + 2);
+            Row parentNode2Row = sheet.getRow(ROW_OFFSET + 3);
+            Row childNode2Row = sheet.getRow(ROW_OFFSET + 4);
+            Row totalFooterRow = sheet.getRow(ROW_OFFSET + 5);
+            Row eosRow = sheet.getRow(ROW_OFFSET + 6);
+            assertAll(
+                () -> assertBlankCells("Header row", blankHeaderRow, COL_OFFSET, COL_OFFSET + 2),
+                () -> assertAll("Node rows",
+                    () -> assertEquals(0, parentNode1Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("P1-String cell", parentNode1Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, parentRecord1.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertEquals(1, childNode1Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("C1-String cell", childNode1Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, childRecord1.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertEquals(0, parentNode2Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("P2-String cell", parentNode2Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, parentRecord2.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertEquals(1, childNode2Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("C2-String cell", childNode2Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, childRecord2.getStringProperty(), Cell::getStringCellValue)
+                ),
+                () -> assertAll("Grouped Footer row",
+                    () -> assertMergedRegion(sheet, ROW_OFFSET + 5, COL_OFFSET + 0, ROW_OFFSET + 5, COL_OFFSET + 1),
+                    () -> assertEquals("Foot left", totalFooterRow.getCell(COL_OFFSET + 0).getStringCellValue()),
+                    () -> assertEquals("Foot right", totalFooterRow.getCell(COL_OFFSET + 2).getStringCellValue())
+                ),
+                () -> assertAll("EOS row",
+                    () -> assertMergedRegion(sheet, ROW_OFFSET + 6, COL_OFFSET + 0, ROW_OFFSET + 6, COL_OFFSET + 2),
+                    () -> assertEquals("EOS", eosRow.getCell(COL_OFFSET + 0).getStringCellValue())
+                ),
+                () -> assertTrue(sheet.getMergedRegions().stream().noneMatch(r -> r.getFirstRow() < ROW_OFFSET + 5), "no header region is merged")
+            );
+        }
+    }
+
+    @Test
+    void exportExcellaNonAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
+        var backingBean = new MergedHeaderFooterView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        TreeNode<DataTypeCheck> childNode = parentNode.getChildren().get(0);
+        DataTypeCheck parentRecord1 = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord1 = (DataTypeCheck) childNode.getData();
+        DataTypeCheck parentRecord2 = (DataTypeCheck) backingBean.getRoot().getChildren().get(1).getData();
+        DataTypeCheck childRecord2 = (DataTypeCheck) backingBean.getRoot().getChildren().get(1).getChildren().get(0).getData();
+
+        page.commandLinkNonAjaxNoFooter.getRoot().click();
+
+        Path localFile = Download.downloadFileToLocal("tt-merged-hf-non-ajax-no-footer.xlsx");
+        try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
+            Sheet sheet = workbook.getSheetAt(0);
+
+            Row groupedHeaderRow = sheet.getRow(ROW_OFFSET + 0);
+            Row detailHeaderRow = sheet.getRow(ROW_OFFSET + 1);
+            Row parentNode1Row = sheet.getRow(ROW_OFFSET + 2);
+            Row childNode1Row = sheet.getRow(ROW_OFFSET + 3);
+            Row parentNode2Row = sheet.getRow(ROW_OFFSET + 4);
+            Row childNode2Row = sheet.getRow(ROW_OFFSET + 5);
+            Row blankFooterRow = sheet.getRow(ROW_OFFSET + 6);
+            assertAll(
+                () -> assertAll("Header rows",
+                    () -> assertHeaderCell(COL_OFFSET + 0, groupedHeaderRow.getCell(COL_OFFSET + 0), "colspan"),
+                    () -> assertHeaderCell(COL_OFFSET + 2, groupedHeaderRow.getCell(COL_OFFSET + 2), "rowspan"),
+                    () -> assertHeaderCell(COL_OFFSET + 0, detailHeaderRow.getCell(COL_OFFSET + 0), "headerText B-1"),
+                    () -> assertHeaderCell(COL_OFFSET + 1, detailHeaderRow.getCell(COL_OFFSET + 1), "headerText B-2"),
+                    () -> assertMergedRegion(sheet, ROW_OFFSET + 0, COL_OFFSET + 0, ROW_OFFSET + 0, COL_OFFSET + 1),
+                    () -> assertMergedRegion(sheet, ROW_OFFSET + 0, COL_OFFSET + 2, ROW_OFFSET + 1, COL_OFFSET + 2)
+                ),
+                () -> assertAll("Node rows",
+                    () -> assertEquals(0, parentNode1Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("P1-String cell", parentNode1Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, parentRecord1.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertEquals(1, childNode1Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("C1-String cell", childNode1Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, childRecord1.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertEquals(0, parentNode2Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("P2-String cell", parentNode2Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, parentRecord2.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertEquals(1, childNode2Row.getCell(COL_OFFSET).getCellStyle().getIndention(), "indention"),
+                    () -> assertCell("C2-String cell", childNode2Row.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, childRecord2.getStringProperty(), Cell::getStringCellValue)
+                ),
+                () -> assertBlankCells("Footer row", blankFooterRow, COL_OFFSET, COL_OFFSET + 2),
+                () -> assertTrue(sheet.getMergedRegions().stream().noneMatch(r -> r.getFirstRow() >= ROW_OFFSET + 6), "no footer region is merged")
+            );
+        }
+    }
+
+    @Test
     void exportExcellaAjaxSingleRow(Page page) throws EncryptedDocumentException, IOException {
         var backingBean = new MergedHeaderFooterView();
         backingBean.initialize();
@@ -252,6 +353,12 @@ class TreeMergedHeaderFooterTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportAjaxSingleRow")
         CommandLink commandLinkAjaxSingleRow;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoHeader")
+        CommandLink commandLinkNonAjaxNoHeader;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoFooter")
+        CommandLink commandLinkNonAjaxNoFooter;
 
         @Override
         public String getLocation() {

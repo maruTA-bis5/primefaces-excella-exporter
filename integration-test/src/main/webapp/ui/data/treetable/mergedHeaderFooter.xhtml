@@ -37,6 +37,19 @@
               <p:dataExporter type="excella" target="tbl" fileName="tt-merged-hf-ajax" options="#{ttMergedHfView.exporterOptions}" />
           </p:commandLink>
 
+          <br />
+          <p:commandLink id="excellaExportNonAjaxNoHeader" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax) / No Header</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="tt-merged-hf-non-ajax-no-header" options="#{ttMergedHfView.exporterOptions}"
+                exportHeader="false" />
+          </p:commandLink>
+          <br />
+          <p:commandLink id="excellaExportNonAjaxNoFooter" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax) / No Footer</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl" fileName="tt-merged-hf-non-ajax-no-footer" options="#{ttMergedHfView.exporterOptions}"
+                exportFooter="false" />
+          </p:commandLink>
+
           <p:treeTable id="tbl" var="row" value="#{ttMergedHfView.root}">
             <p:columnGroup type="header">
               <p:row>

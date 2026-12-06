@@ -173,19 +173,25 @@ interface ExCellaExporter<T extends UITable<?>> {
         Map<String, List<@Nullable Object>> dataContainer = new LinkedHashMap<>();
         reportSheet.addParam(null, DATA_CONTAINER_KEY, dataContainer);
 
-        List<@Nullable Object> columnHeader = new ArrayList<>();
-        exportFacet(facesContext, table, ColumnType.HEADER, reportSheet, columnHeader);
+        ExportConfiguration config = getExportConfiguration();
 
-        if (getExportConfiguration().isPageOnly()) {
-            exportPageOnly(facesContext, table, getExportConfiguration());
-        } else if (getExportConfiguration().isSelectionOnly()) {
-            exportSelectionOnly(facesContext, table, getExportConfiguration());
+        List<@Nullable Object> columnHeader = new ArrayList<>();
+        if (config.isExportHeader()) {
+            exportFacet(facesContext, table, ColumnType.HEADER, reportSheet, columnHeader);
+        }
+
+        if (config.isPageOnly()) {
+            exportPageOnly(facesContext, table, config);
+        } else if (config.isSelectionOnly()) {
+            exportSelectionOnly(facesContext, table, config);
         } else {
-            exportAll(facesContext, table, getExportConfiguration());
+            exportAll(facesContext, table, config);
         }
 
         List<@Nullable Object> columnFooter = new ArrayList<>();
-        exportFacet(facesContext, table, ColumnType.FOOTER, reportSheet, columnFooter);
+        if (config.isExportFooter()) {
+            exportFacet(facesContext, table, ColumnType.FOOTER, reportSheet, columnFooter);
+        }
 
         reportSheet.removeParam(null, DATA_CONTAINER_KEY);
 

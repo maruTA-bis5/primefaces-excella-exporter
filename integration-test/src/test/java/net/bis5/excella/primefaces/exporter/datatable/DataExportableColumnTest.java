@@ -1,5 +1,6 @@
 package net.bis5.excella.primefaces.exporter.datatable;
 
+import static net.bis5.excella.primefaces.exporter.Assertions.assertBlankCells;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertCell;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertExportArea;
 import static net.bis5.excella.primefaces.exporter.Assertions.assertHeaderCell;
@@ -84,6 +85,102 @@ class DataExportableColumnTest extends AbstractPrimePageTest {
         assertFileContent(record, "exportable-cars-non-ajax-visible.xlsx", true);
     }
 
+    @Test
+    void exportExcellaAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
+
+        page.commandLinkAjaxNoHeader.click();
+        PrimeSelenium.wait(1000);
+
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-ajax-no-header.xlsx", false, true);
+    }
+
+    @Test
+    void exportExcellaNonAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
+
+        page.commandLinkNonAjaxNoHeader.getRoot().click();
+
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-non-ajax-no-header.xlsx", false, true);
+    }
+
+    @Test
+    void exportExcellaAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
+
+        page.commandLinkAjaxNoFooter.click();
+        PrimeSelenium.wait(1000);
+
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-ajax-no-footer.xlsx", true, false);
+    }
+
+    @Test
+    void exportExcellaNonAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
+
+        page.commandLinkNonAjaxNoFooter.getRoot().click();
+
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-non-ajax-no-footer.xlsx", true, false);
+    }
+
+    @Test
+    void exportExcellaAjaxNoHeaderFooter(Page page) throws EncryptedDocumentException, IOException {
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
+
+        page.commandLinkAjaxNoHeaderFooter.click();
+        PrimeSelenium.wait(1000);
+
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-ajax-no-header-footer.xlsx", false, false);
+    }
+
+    @Test
+    void exportExcellaNonAjaxNoHeaderFooter(Page page) throws EncryptedDocumentException, IOException {
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
+
+        page.commandLinkNonAjaxNoHeaderFooter.getRoot().click();
+
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-non-ajax-no-header-footer.xlsx", false, false);
+    }
+
+    private void assertFileContentWithHeaderFooterOptions(DataTypeCheck dataTypeCheck, String outputFileName, boolean exportHeader, boolean exportFooter) throws EncryptedDocumentException, IOException {
+        Path localFile = Download.downloadFileToLocal(outputFileName);
+        try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
+            Sheet sheet = workbook.getSheetAt(0);
+            List<String> headers = Arrays.asList("String", "invisible", "j.u.Date (date)");
+
+            Row headerRow = sheet.getRow(0);
+            Row dataRow = sheet.getRow(1);
+            Row footerRow = sheet.getRow(2);
+
+            assertAll(
+                () -> {
+                    if (exportHeader) {
+                        for (int i = 0; i < headers.size(); i++) {
+                            assertHeaderCell(i, headerRow.getCell(i), headers.get(i));
+                        }
+                    } else {
+                        assertBlankCells("Header row", headerRow, 0, headers.size() - 1);
+                    }
+                },
+                () -> assertAll("Data row",
+                    () -> assertCell("String cell", dataRow.getCell(0), CellType.STRING, ValueType.STRING, dataTypeCheck.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertCell("invisible cell", dataRow.getCell(1), CellType.STRING, ValueType.STRING, "invisible cell", Cell::getStringCellValue),
+                    () -> assertCell("Date cell", dataRow.getCell(2), CellType.NUMERIC, ValueType.DATE, dataTypeCheck.getDateProperty(), Cell::getDateCellValue)
+                ),
+                () -> {
+                    if (exportFooter) {
+                        for (int i = 0; i < headers.size(); i++) {
+                            assertHeaderCell(i, footerRow.getCell(i), headers.get(i));
+                        }
+                    } else {
+                        assertBlankCells("Footer row", footerRow, 0, headers.size() - 1);
+                    }
+                },
+                () -> assertExportArea(sheet, 0, 2, 0, headers.size() - 1)
+            );
+        }
+    }
+
     private void assertFileContent(DataTypeCheck record, String outputFileName, boolean visibleOnly) throws EncryptedDocumentException, IOException {
         Path localFile = Download.downloadFileToLocal(outputFileName);
         try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
@@ -143,6 +240,24 @@ class DataExportableColumnTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportAjaxVisibleOnly")
         CommandLink commandLinkAjaxVisibleOnly;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoHeader")
+        CommandLink commandLinkNonAjaxNoHeader;
+
+        @FindBy(id = "form:excellaExportAjaxNoHeader")
+        CommandLink commandLinkAjaxNoHeader;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoFooter")
+        CommandLink commandLinkNonAjaxNoFooter;
+
+        @FindBy(id = "form:excellaExportAjaxNoFooter")
+        CommandLink commandLinkAjaxNoFooter;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoHeaderFooter")
+        CommandLink commandLinkNonAjaxNoHeaderFooter;
+
+        @FindBy(id = "form:excellaExportAjaxNoHeaderFooter")
+        CommandLink commandLinkAjaxNoHeaderFooter;
 
         @Override
         public String getLocation() {
