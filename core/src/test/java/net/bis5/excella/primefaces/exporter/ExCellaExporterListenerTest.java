@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
+import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.junit.jupiter.api.Test;
 
 class ExCellaExporterListenerTest {
@@ -40,7 +41,8 @@ class ExCellaExporterListenerTest {
         exporter.addListener(second);
 
         assertEquals(List.of(first, second), exporter.getListeners());
-        assertThrows(UnsupportedOperationException.class, () -> exporter.getListeners().add(first));
+        List<ReportProcessListener> listeners = exporter.getListeners();
+        assertThrows(UnsupportedOperationException.class, () -> listeners.add(first));
         exporter.reset();
         assertEquals(List.of(), exporter.getListeners());
     }
@@ -56,7 +58,8 @@ class ExCellaExporterListenerTest {
         exporter.addListener(second);
 
         assertEquals(List.of(first, second), exporter.getListeners());
-        assertThrows(UnsupportedOperationException.class, () -> exporter.getListeners().add(first));
+        List<ReportProcessListener> listeners = exporter.getListeners();
+        assertThrows(UnsupportedOperationException.class, () -> listeners.add(first));
         exporter.reset();
         assertEquals(List.of(), exporter.getListeners());
     }
