@@ -120,7 +120,7 @@ class MergedHeaderFooterTest extends AbstractPrimePageTest {
     @Test
     void exportExcellaNonAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
         var backingBean = new MergedHeaderFooterView();
-        DataTypeCheck record = backingBean.getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = backingBean.getDataTypes().get(0);
 
         page.commandLinkNonAjaxNoHeader.getRoot().click();
 
@@ -135,9 +135,9 @@ class MergedHeaderFooterTest extends AbstractPrimePageTest {
             assertAll(
                 () -> assertBlankCells("Header row", blankHeaderRow, COL_OFFSET, COL_OFFSET + 2),
                 () -> assertAll("Data row",
-                    () -> assertCell("String cell", dataRow.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, record.getStringProperty(), Cell::getStringCellValue),
-                    () -> assertCell("YearMonth cell", dataRow.getCell(COL_OFFSET + 1), CellType.NUMERIC, ValueType.YEAR_MONTH, record.getYearMonthProperty().atDay(1).atStartOfDay(), Cell::getLocalDateTimeCellValue),
-                    () -> assertCell("LocalDate cell", dataRow.getCell(COL_OFFSET + 2), CellType.NUMERIC, ValueType.DATE, record.getLocalDateProperty().atStartOfDay(), Cell::getLocalDateTimeCellValue)
+                    () -> assertCell("String cell", dataRow.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, dataTypeCheck.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertCell("YearMonth cell", dataRow.getCell(COL_OFFSET + 1), CellType.NUMERIC, ValueType.YEAR_MONTH, dataTypeCheck.getYearMonthProperty().atDay(1).atStartOfDay(), Cell::getLocalDateTimeCellValue),
+                    () -> assertCell("LocalDate cell", dataRow.getCell(COL_OFFSET + 2), CellType.NUMERIC, ValueType.DATE, dataTypeCheck.getLocalDateProperty().atStartOfDay(), Cell::getLocalDateTimeCellValue)
                 ),
                 () -> assertAll("Grouped Footer row",
                     () -> assertMergedRegion(sheet, ROW_OFFSET + 2, COL_OFFSET + 0, ROW_OFFSET + 2, COL_OFFSET + 1),
@@ -156,7 +156,7 @@ class MergedHeaderFooterTest extends AbstractPrimePageTest {
     @Test
     void exportExcellaNonAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
         var backingBean = new MergedHeaderFooterView();
-        DataTypeCheck record = backingBean.getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = backingBean.getDataTypes().get(0);
 
         page.commandLinkNonAjaxNoFooter.getRoot().click();
 
@@ -178,9 +178,9 @@ class MergedHeaderFooterTest extends AbstractPrimePageTest {
                     () -> assertMergedRegion(sheet, ROW_OFFSET + 0, COL_OFFSET + 2, ROW_OFFSET + 1, COL_OFFSET + 2)
                 ),
                 () -> assertAll("Data row",
-                    () -> assertCell("String cell", dataRow.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, record.getStringProperty(), Cell::getStringCellValue),
-                    () -> assertCell("YearMonth cell", dataRow.getCell(COL_OFFSET + 1), CellType.NUMERIC, ValueType.YEAR_MONTH, record.getYearMonthProperty().atDay(1).atStartOfDay(), Cell::getLocalDateTimeCellValue),
-                    () -> assertCell("LocalDate cell", dataRow.getCell(COL_OFFSET + 2), CellType.NUMERIC, ValueType.DATE, record.getLocalDateProperty().atStartOfDay(), Cell::getLocalDateTimeCellValue)
+                    () -> assertCell("String cell", dataRow.getCell(COL_OFFSET + 0), CellType.STRING, ValueType.STRING, dataTypeCheck.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertCell("YearMonth cell", dataRow.getCell(COL_OFFSET + 1), CellType.NUMERIC, ValueType.YEAR_MONTH, dataTypeCheck.getYearMonthProperty().atDay(1).atStartOfDay(), Cell::getLocalDateTimeCellValue),
+                    () -> assertCell("LocalDate cell", dataRow.getCell(COL_OFFSET + 2), CellType.NUMERIC, ValueType.DATE, dataTypeCheck.getLocalDateProperty().atStartOfDay(), Cell::getLocalDateTimeCellValue)
                 ),
                 () -> assertBlankCells("Footer row", blankFooterRow, COL_OFFSET, COL_OFFSET + 2),
                 () -> assertTrue(sheet.getMergedRegions().stream().noneMatch(r -> r.getFirstRow() >= ROW_OFFSET + 2), "no footer region is merged")

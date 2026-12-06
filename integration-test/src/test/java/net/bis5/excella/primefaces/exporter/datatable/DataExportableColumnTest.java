@@ -87,62 +87,62 @@ class DataExportableColumnTest extends AbstractPrimePageTest {
 
     @Test
     void exportExcellaAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
-        DataTypeCheck record = new BasicView().getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
 
         page.commandLinkAjaxNoHeader.click();
         PrimeSelenium.wait(1000);
 
-        assertFileContentWithHeaderFooterOptions(record, "exportable-cars-ajax-no-header.xlsx", false, true);
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-ajax-no-header.xlsx", false, true);
     }
 
     @Test
     void exportExcellaNonAjaxNoHeader(Page page) throws EncryptedDocumentException, IOException {
-        DataTypeCheck record = new BasicView().getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
 
         page.commandLinkNonAjaxNoHeader.getRoot().click();
 
-        assertFileContentWithHeaderFooterOptions(record, "exportable-cars-non-ajax-no-header.xlsx", false, true);
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-non-ajax-no-header.xlsx", false, true);
     }
 
     @Test
     void exportExcellaAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
-        DataTypeCheck record = new BasicView().getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
 
         page.commandLinkAjaxNoFooter.click();
         PrimeSelenium.wait(1000);
 
-        assertFileContentWithHeaderFooterOptions(record, "exportable-cars-ajax-no-footer.xlsx", true, false);
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-ajax-no-footer.xlsx", true, false);
     }
 
     @Test
     void exportExcellaNonAjaxNoFooter(Page page) throws EncryptedDocumentException, IOException {
-        DataTypeCheck record = new BasicView().getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
 
         page.commandLinkNonAjaxNoFooter.getRoot().click();
 
-        assertFileContentWithHeaderFooterOptions(record, "exportable-cars-non-ajax-no-footer.xlsx", true, false);
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-non-ajax-no-footer.xlsx", true, false);
     }
 
     @Test
     void exportExcellaAjaxNoHeaderFooter(Page page) throws EncryptedDocumentException, IOException {
-        DataTypeCheck record = new BasicView().getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
 
         page.commandLinkAjaxNoHeaderFooter.click();
         PrimeSelenium.wait(1000);
 
-        assertFileContentWithHeaderFooterOptions(record, "exportable-cars-ajax-no-header-footer.xlsx", false, false);
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-ajax-no-header-footer.xlsx", false, false);
     }
 
     @Test
     void exportExcellaNonAjaxNoHeaderFooter(Page page) throws EncryptedDocumentException, IOException {
-        DataTypeCheck record = new BasicView().getDataTypes().get(0);
+        DataTypeCheck dataTypeCheck = new BasicView().getDataTypes().get(0);
 
         page.commandLinkNonAjaxNoHeaderFooter.getRoot().click();
 
-        assertFileContentWithHeaderFooterOptions(record, "exportable-cars-non-ajax-no-header-footer.xlsx", false, false);
+        assertFileContentWithHeaderFooterOptions(dataTypeCheck, "exportable-cars-non-ajax-no-header-footer.xlsx", false, false);
     }
 
-    private void assertFileContentWithHeaderFooterOptions(DataTypeCheck record, String outputFileName, boolean exportHeader, boolean exportFooter) throws EncryptedDocumentException, IOException {
+    private void assertFileContentWithHeaderFooterOptions(DataTypeCheck dataTypeCheck, String outputFileName, boolean exportHeader, boolean exportFooter) throws EncryptedDocumentException, IOException {
         Path localFile = Download.downloadFileToLocal(outputFileName);
         try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
             Sheet sheet = workbook.getSheetAt(0);
@@ -163,9 +163,9 @@ class DataExportableColumnTest extends AbstractPrimePageTest {
                     }
                 },
                 () -> assertAll("Data row",
-                    () -> assertCell("String cell", dataRow.getCell(0), CellType.STRING, ValueType.STRING, record.getStringProperty(), Cell::getStringCellValue),
+                    () -> assertCell("String cell", dataRow.getCell(0), CellType.STRING, ValueType.STRING, dataTypeCheck.getStringProperty(), Cell::getStringCellValue),
                     () -> assertCell("invisible cell", dataRow.getCell(1), CellType.STRING, ValueType.STRING, "invisible cell", Cell::getStringCellValue),
-                    () -> assertCell("Date cell", dataRow.getCell(2), CellType.NUMERIC, ValueType.DATE, record.getDateProperty(), Cell::getDateCellValue)
+                    () -> assertCell("Date cell", dataRow.getCell(2), CellType.NUMERIC, ValueType.DATE, dataTypeCheck.getDateProperty(), Cell::getDateCellValue)
                 ),
                 () -> {
                     if (exportFooter) {
