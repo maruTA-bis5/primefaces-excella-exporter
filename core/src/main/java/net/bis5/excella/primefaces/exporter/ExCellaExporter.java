@@ -123,7 +123,7 @@ interface ExCellaExporter<T extends UITable<?>> {
         addPreBookParseListener(this::detectTemplateType);
     }
 
-    default void detectTemplateType(Workbook workbook, ReportBook reportBook) {
+    private void detectTemplateType(Workbook workbook, ReportBook reportBook) {
         if (workbook instanceof HSSFWorkbook) {
             setTemplateType(TemplateType.XLS);
         } else {
