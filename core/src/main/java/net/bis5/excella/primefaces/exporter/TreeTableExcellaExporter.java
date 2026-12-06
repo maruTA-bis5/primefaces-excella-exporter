@@ -24,6 +24,7 @@ import org.bbreak.excella.core.listener.PreSheetParseListener;
 import org.bbreak.excella.core.util.StringUtil;
 import org.bbreak.excella.reports.listener.PostBookParseListener;
 import org.bbreak.excella.reports.listener.PreBookParseListener;
+import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.bbreak.excella.reports.model.ReportBook;
 import org.bbreak.excella.reports.model.ReportSheet;
 import org.bbreak.excella.reports.processor.ReportProcessor;
@@ -82,6 +83,11 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
     @Override
     public @Nullable TemplateType getTemplateType() {
         return templateType;
+    }
+
+    @Override
+    public void addListener(ReportProcessListener listener) {
+        ExCellaExporter.super.addListener(listener);
     }
 
     @Override

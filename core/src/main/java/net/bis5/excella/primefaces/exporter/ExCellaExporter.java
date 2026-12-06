@@ -120,10 +120,10 @@ interface ExCellaExporter<T extends UITable<?>> {
     void setCurrentSheet(ReportSheet reportSheet);
 
     default void preExport(FacesContext context) throws IOException {
-        addPreBookParseListener(this::detectTemplateType);
+        addPreBookParseListener((workbook, reportBook) -> detectTemplateType(workbook));
     }
 
-    private void detectTemplateType(Workbook workbook, ReportBook reportBook) {
+    private void detectTemplateType(Workbook workbook) {
         if (workbook instanceof HSSFWorkbook) {
             setTemplateType(TemplateType.XLS);
         } else {
