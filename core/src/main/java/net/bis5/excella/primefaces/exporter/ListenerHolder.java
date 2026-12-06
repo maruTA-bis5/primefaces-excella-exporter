@@ -1,12 +1,14 @@
 package net.bis5.excella.primefaces.exporter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.bbreak.excella.core.listener.PostSheetParseListener;
 import org.bbreak.excella.core.listener.PreSheetParseListener;
 import org.bbreak.excella.reports.listener.PostBookParseListener;
 import org.bbreak.excella.reports.listener.PreBookParseListener;
+import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.bbreak.excella.reports.processor.ReportProcessor;
 
 class ListenerHolder {
@@ -15,6 +17,7 @@ class ListenerHolder {
     private final List<PreSheetParseListener> preSheetParseListeners = new ArrayList<>();
     private final List<PostSheetParseListener> postSheetParseListeners = new ArrayList<>();
     private final List<PostBookParseListener> postBookParseListeners = new ArrayList<>();
+    private final List<ReportProcessListener> reportProcessListeners = new ArrayList<>();
 
     void addPreBookParseListener(PreBookParseListener listener) {
         preBookParseListeners.add(listener);
@@ -32,6 +35,14 @@ class ListenerHolder {
         postBookParseListeners.add(listener);
     }
 
+    void addReportProcessListener(ReportProcessListener listener) {
+        reportProcessListeners.add(listener);
+    }
+
+    List<ReportProcessListener> getReportProcessListeners() {
+        return Collections.unmodifiableList(reportProcessListeners);
+    }
+
     void applyListeners(ReportProcessor processor) {
         preBookParseListeners.forEach(processor::addListener);
         preSheetParseListeners.forEach(processor::addListener);
@@ -44,5 +55,6 @@ class ListenerHolder {
         preSheetParseListeners.clear();
         postSheetParseListeners.clear();
         postBookParseListeners.clear();
+        reportProcessListeners.clear();
     }
 }

@@ -41,6 +41,7 @@ class ListenerHolderTest {
         holder.addPreSheetParseListener(listener);
         holder.addPostSheetParseListener(listener);
         holder.addPostBookParseListener(listener);
+        holder.addReportProcessListener(listener);
 
         holder.clear();
 
@@ -50,5 +51,6 @@ class ListenerHolderTest {
         assertEquals(List.of(), processor.preSheet);
         assertEquals(List.of(), processor.postSheet);
         assertEquals(List.of(), processor.postBook);
+        assertEquals(List.of(), holder.getReportProcessListeners());
     }
 }

@@ -1,6 +1,7 @@
 package net.bis5.excella.primefaces.exporter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
@@ -26,6 +27,38 @@ class ExCellaExporterListenerTest {
     @Test
     void treeTableResetClearsListeners() {
         assertResetClearsListeners(new TreeTableExcellaExporter());
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void dataTableGetListenersReturnsOnlyAddListenerRegistrationsInOrder() {
+        DataTableExcellaExporter exporter = new DataTableExcellaExporter();
+        NoopReportProcessListener first = new NoopReportProcessListener();
+        NoopReportProcessListener second = new NoopReportProcessListener();
+        exporter.addListener(first);
+        exporter.addPreBookParseListener(new NoopReportProcessListener());
+        exporter.addListener(second);
+
+        assertEquals(List.of(first, second), exporter.getListeners());
+        assertThrows(UnsupportedOperationException.class, () -> exporter.getListeners().add(first));
+        exporter.reset();
+        assertEquals(List.of(), exporter.getListeners());
+    }
+
+    @Test
+    @SuppressWarnings("removal")
+    void treeTableGetListenersReturnsOnlyAddListenerRegistrationsInOrder() {
+        TreeTableExcellaExporter exporter = new TreeTableExcellaExporter();
+        NoopReportProcessListener first = new NoopReportProcessListener();
+        NoopReportProcessListener second = new NoopReportProcessListener();
+        exporter.addListener(first);
+        exporter.addPostBookParseListener(new NoopReportProcessListener());
+        exporter.addListener(second);
+
+        assertEquals(List.of(first, second), exporter.getListeners());
+        assertThrows(UnsupportedOperationException.class, () -> exporter.getListeners().add(first));
+        exporter.reset();
+        assertEquals(List.of(), exporter.getListeners());
     }
 
     private static void assertAddListenerRegistersInAllPhases(ExCellaExporter<?> exporter) {

@@ -88,6 +88,22 @@ public class TreeTableExcellaExporter extends TreeTableExporter<ReportBook, ExCe
     @Override
     public void addListener(ReportProcessListener listener) {
         ExCellaExporter.super.addListener(listener);
+        listenerHolder.addReportProcessListener(listener);
+    }
+
+    /**
+     * Returns the listeners registered through {@link #addListener(ReportProcessListener)}.
+     *
+     * @return a read-only view of the registered listeners
+     * @deprecated Only listeners registered via {@link #addListener(ReportProcessListener)} are returned,
+     *             and the returned list is read-only (modifying it throws {@link UnsupportedOperationException}).
+     *             Register listeners with {@link #addListener(ReportProcessListener)} or the phase-specific
+     *             {@code add*ParseListener} methods instead.
+     */
+    @Deprecated(since = "16.0.1", forRemoval = true)
+    @SuppressWarnings("java:S1133")
+    public List<ReportProcessListener> getListeners() {
+        return listenerHolder.getReportProcessListeners();
     }
 
     @Override
