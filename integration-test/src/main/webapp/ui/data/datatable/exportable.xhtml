@@ -76,6 +76,19 @@
           </p:commandLink>
 
           <br />
+          <p:commandLink id="excellaExportNonAjaxNoHeaderFooter" ajax="false">
+              <h:outputLabel>ExCella Reports (non-Ajax) / No Header and Footer</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl2" fileName="exportable-cars-non-ajax-no-header-footer"
+                exportHeader="false" exportFooter="false" />
+          </p:commandLink>
+          <br />
+          <p:commandLink id="excellaExportAjaxNoHeaderFooter" ajax="true">
+              <h:outputLabel>ExCella Reports (Ajax) / No Header and Footer</h:outputLabel>
+              <p:dataExporter type="excella" target="tbl2" fileName="exportable-cars-ajax-no-header-footer"
+                exportHeader="false" exportFooter="false" />
+          </p:commandLink>
+
+          <br />
           <p:commandButton value="toggle" type="button" />
           <p:columnToggler trigger="@previous" datasource="tbl2" />
 

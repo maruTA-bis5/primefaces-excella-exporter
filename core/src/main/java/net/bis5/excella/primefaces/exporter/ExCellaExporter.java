@@ -173,21 +173,23 @@ interface ExCellaExporter<T extends UITable<?>> {
         Map<String, List<@Nullable Object>> dataContainer = new LinkedHashMap<>();
         reportSheet.addParam(null, DATA_CONTAINER_KEY, dataContainer);
 
+        ExportConfiguration config = getExportConfiguration();
+
         List<@Nullable Object> columnHeader = new ArrayList<>();
-        if (getExportConfiguration().isExportHeader()) {
+        if (config.isExportHeader()) {
             exportFacet(facesContext, table, ColumnType.HEADER, reportSheet, columnHeader);
         }
 
-        if (getExportConfiguration().isPageOnly()) {
-            exportPageOnly(facesContext, table, getExportConfiguration());
-        } else if (getExportConfiguration().isSelectionOnly()) {
-            exportSelectionOnly(facesContext, table, getExportConfiguration());
+        if (config.isPageOnly()) {
+            exportPageOnly(facesContext, table, config);
+        } else if (config.isSelectionOnly()) {
+            exportSelectionOnly(facesContext, table, config);
         } else {
-            exportAll(facesContext, table, getExportConfiguration());
+            exportAll(facesContext, table, config);
         }
 
         List<@Nullable Object> columnFooter = new ArrayList<>();
-        if (getExportConfiguration().isExportFooter()) {
+        if (config.isExportFooter()) {
             exportFacet(facesContext, table, ColumnType.FOOTER, reportSheet, columnFooter);
         }
 

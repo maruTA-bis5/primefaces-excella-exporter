@@ -2,6 +2,7 @@ package net.bis5.excella.primefaces.exporter;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -42,12 +43,12 @@ public class Assertions {
     }
 
     /**
-     * Assert that the cells in the given range are blank (the row itself may be absent).
+     * Assert that the row exists and that every cell in the given range is blank.
+     * A cell that POI does not materialize (null) is also treated as blank: only the template's tag cell
+     * is rewritten by ExCella, so the other cells of an emptied header/footer row are absent.
      */
     public static void assertBlankCells(String description, Row row, int fromColIndex, int toColIndex) {
-        if (row == null) {
-            return;
-        }
+        assertNotNull(row, description + ": row is absent");
         for (int i = fromColIndex; i <= toColIndex; i++) {
             Cell cell = row.getCell(i);
             if (cell != null) {

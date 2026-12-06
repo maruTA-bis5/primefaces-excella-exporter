@@ -117,7 +117,7 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
         page.commandLinkAjaxNoHeader.click();
         PrimeSelenium.wait(1000);
 
-        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-ajax-no-header.xlsx", false, true);
+        assertFileContentWithHeaderFooterOptions(parentRecord, childRecord, "exportable-tt-cars-ajax-no-header.xlsx", false, true);
     }
 
     @Test
@@ -130,7 +130,7 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
 
         page.commandLinkNonAjaxNoHeader.getRoot().click();
 
-        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-non-ajax-no-header.xlsx", false, true);
+        assertFileContentWithHeaderFooterOptions(parentRecord, childRecord, "exportable-tt-cars-non-ajax-no-header.xlsx", false, true);
     }
 
     @Test
@@ -144,7 +144,7 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
         page.commandLinkAjaxNoFooter.click();
         PrimeSelenium.wait(1000);
 
-        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-ajax-no-footer.xlsx", true, false);
+        assertFileContentWithHeaderFooterOptions(parentRecord, childRecord, "exportable-tt-cars-ajax-no-footer.xlsx", true, false);
     }
 
     @Test
@@ -157,10 +157,37 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
 
         page.commandLinkNonAjaxNoFooter.getRoot().click();
 
-        assertFileContentWithoutHeaderFooter(parentRecord, childRecord, "exportable-tt-cars-non-ajax-no-footer.xlsx", true, false);
+        assertFileContentWithHeaderFooterOptions(parentRecord, childRecord, "exportable-tt-cars-non-ajax-no-footer.xlsx", true, false);
     }
 
-    private void assertFileContentWithoutHeaderFooter(DataTypeCheck parentRecord, DataTypeCheck childRecord, String outputFileName, boolean exportHeader, boolean exportFooter) throws EncryptedDocumentException, IOException {
+    @Test
+    void exportExcellaAjaxNoHeaderFooter(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        DataTypeCheck parentRecord = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord = (DataTypeCheck) parentNode.getChildren().get(0).getData();
+
+        page.commandLinkAjaxNoHeaderFooter.click();
+        PrimeSelenium.wait(1000);
+
+        assertFileContentWithHeaderFooterOptions(parentRecord, childRecord, "exportable-tt-cars-ajax-no-header-footer.xlsx", false, false);
+    }
+
+    @Test
+    void exportExcellaNonAjaxNoHeaderFooter(Page page) throws EncryptedDocumentException, IOException {
+        BasicView backingBean = new BasicView();
+        backingBean.initialize();
+        TreeNode<DataTypeCheck> parentNode = backingBean.getRoot().getChildren().get(0);
+        DataTypeCheck parentRecord = (DataTypeCheck) parentNode.getData();
+        DataTypeCheck childRecord = (DataTypeCheck) parentNode.getChildren().get(0).getData();
+
+        page.commandLinkNonAjaxNoHeaderFooter.getRoot().click();
+
+        assertFileContentWithHeaderFooterOptions(parentRecord, childRecord, "exportable-tt-cars-non-ajax-no-header-footer.xlsx", false, false);
+    }
+
+    private void assertFileContentWithHeaderFooterOptions(DataTypeCheck parentRecord, DataTypeCheck childRecord, String outputFileName, boolean exportHeader, boolean exportFooter) throws EncryptedDocumentException, IOException {
         Path localFile = Download.downloadFileToLocal(outputFileName);
         try (Workbook workbook = WorkbookFactory.create(localFile.toFile(), null, true)) {
             Sheet sheet = workbook.getSheetAt(0);
@@ -201,7 +228,8 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
                     } else {
                         assertBlankCells("Footer row", footerRow, 0, headers.size() - 1);
                     }
-                }
+                },
+                () -> assertExportArea(sheet, 0, 3, 0, headers.size() - 1)
             );
         }
     }
@@ -290,6 +318,12 @@ class TreeExportableColumnTest extends AbstractPrimePageTest {
 
         @FindBy(id = "form:excellaExportAjaxNoFooter")
         CommandLink commandLinkAjaxNoFooter;
+
+        @FindBy(id = "form:excellaExportNonAjaxNoHeaderFooter")
+        CommandLink commandLinkNonAjaxNoHeaderFooter;
+
+        @FindBy(id = "form:excellaExportAjaxNoHeaderFooter")
+        CommandLink commandLinkAjaxNoHeaderFooter;
 
         @Override
         public String getLocation() {
