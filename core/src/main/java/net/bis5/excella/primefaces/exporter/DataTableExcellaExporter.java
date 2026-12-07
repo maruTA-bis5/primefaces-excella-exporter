@@ -2,7 +2,6 @@ package net.bis5.excella.primefaces.exporter;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -10,9 +9,14 @@ import java.util.Objects;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 
+import org.bbreak.excella.core.listener.PostSheetParseListener;
+import org.bbreak.excella.core.listener.PreSheetParseListener;
+import org.bbreak.excella.reports.listener.PostBookParseListener;
+import org.bbreak.excella.reports.listener.PreBookParseListener;
 import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.bbreak.excella.reports.model.ReportBook;
 import org.bbreak.excella.reports.model.ReportSheet;
+import org.bbreak.excella.reports.processor.ReportProcessor;
 import org.bbreak.excella.reports.tag.ColRepeatParamParser;
 import org.bbreak.excella.reports.tag.RowRepeatParamParser;
 import org.jspecify.annotations.Nullable;
@@ -39,7 +43,7 @@ public class DataTableExcellaExporter extends DataTableExporter<ReportBook, ExCe
 
     private @Nullable TemplateType templateType;
 
-    private List<ReportProcessListener> listeners = new ArrayList<>();
+    private final ListenerHolder listenerHolder = new ListenerHolder();
 
     private @Nullable ReportSheet currentSheet;
 
@@ -59,12 +63,50 @@ public class DataTableExcellaExporter extends DataTableExporter<ReportBook, ExCe
 
     @Override
     public void addListener(ReportProcessListener listener) {
-        listeners.add(listener);
+        ExCellaExporter.super.addListener(listener);
+        listenerHolder.addReportProcessListener(listener);
+    }
+
+    /**
+     * Returns a read-only view of the listeners registered through {@link #addListener(ReportProcessListener)},
+     * including the per-sheet style listeners registered by this exporter.
+     *
+     * @return a read-only, live view of the registered listeners
+     * @deprecated Listeners are now managed per processing phase and this method is scheduled for removal.
+     *             Register listeners with {@link #addListener(ReportProcessListener)} or the phase-specific
+     *             {@code add*ParseListener} methods instead. Note that the returned list cannot be modified
+     *             ({@link UnsupportedOperationException} is thrown); unlike earlier versions, adding to it
+     *             does not register a listener.
+     */
+    @Deprecated(since = "16.0.1", forRemoval = true)
+    @SuppressWarnings("java:S1133")
+    public List<ReportProcessListener> getListeners() {
+        return listenerHolder.getReportProcessListeners();
     }
 
     @Override
-    public List<ReportProcessListener> getListeners() {
-        return listeners;
+    public void addPreBookParseListener(PreBookParseListener listener) {
+        listenerHolder.addPreBookParseListener(listener);
+    }
+
+    @Override
+    public void addPreSheetParseListener(PreSheetParseListener listener) {
+        listenerHolder.addPreSheetParseListener(listener);
+    }
+
+    @Override
+    public void addPostSheetParseListener(PostSheetParseListener listener) {
+        listenerHolder.addPostSheetParseListener(listener);
+    }
+
+    @Override
+    public void addPostBookParseListener(PostBookParseListener listener) {
+        listenerHolder.addPostBookParseListener(listener);
+    }
+
+    @Override
+    public void applyListeners(ReportProcessor reportProcessor) {
+        listenerHolder.applyListeners(reportProcessor);
     }
 
     @Override
@@ -180,7 +222,7 @@ public class DataTableExcellaExporter extends DataTableExporter<ReportBook, ExCe
 
         getDocument().addReportSheet(reportSheet);
 
-        listeners.add(new StyleUpdateListener(reportSheet, dataContainer, dataTag(), headersTagName, footersTagName,
+        addListener(new StyleUpdateListener(reportSheet, dataContainer, dataTag(), headersTagName, footersTagName,
                 columnSize, columnDataParams, getExporterOptions()));
 
     }
@@ -257,7 +299,7 @@ public class DataTableExcellaExporter extends DataTableExporter<ReportBook, ExCe
 
     @Override
     public void reset() {
-        listeners.clear();
+        listenerHolder.clear();
     }
 
     @Override

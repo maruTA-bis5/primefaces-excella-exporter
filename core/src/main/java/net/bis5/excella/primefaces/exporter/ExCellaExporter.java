@@ -39,8 +39,11 @@ import jakarta.faces.convert.Converter;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.bbreak.excella.core.listener.PostSheetParseListener;
+import org.bbreak.excella.core.listener.PreSheetParseListener;
 import org.bbreak.excella.reports.exporter.ExcelExporter;
-import org.bbreak.excella.reports.listener.ReportProcessAdaptor;
+import org.bbreak.excella.reports.listener.PostBookParseListener;
+import org.bbreak.excella.reports.listener.PreBookParseListener;
 import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.bbreak.excella.reports.model.ConvertConfiguration;
 import org.bbreak.excella.reports.model.ReportBook;
@@ -101,22 +104,31 @@ interface ExCellaExporter<T extends UITable<?>> {
 
     void setTemplateType(TemplateType templateType);
     @Nullable TemplateType getTemplateType();
-    void addListener(ReportProcessListener listener);
-    List<ReportProcessListener> getListeners();
+    default void addListener(ReportProcessListener listener) {
+        addPreBookParseListener(listener);
+        addPreSheetParseListener(listener);
+        addPostSheetParseListener(listener);
+        addPostBookParseListener(listener);
+    }
+    void addPreBookParseListener(PreBookParseListener listener);
+    void addPreSheetParseListener(PreSheetParseListener listener);
+    void addPostSheetParseListener(PostSheetParseListener listener);
+    void addPostBookParseListener(PostBookParseListener listener);
+
+    void applyListeners(ReportProcessor reportProcessor);
     ReportBook getDocument();
     void setCurrentSheet(ReportSheet reportSheet);
 
     default void preExport(FacesContext context) throws IOException {
-        addListener(new ReportProcessAdaptor() {
-            @Override
-            public void preBookParse(Workbook workbook, ReportBook reportBook) {
-                if (workbook instanceof HSSFWorkbook) {
-                    setTemplateType(TemplateType.XLS);
-                } else {
-                    setTemplateType(TemplateType.XLSX);
-                }
-            }
-        });
+        addPreBookParseListener((workbook, reportBook) -> detectTemplateType(workbook));
+    }
+
+    private void detectTemplateType(Workbook workbook) {
+        if (workbook instanceof HSSFWorkbook) {
+            setTemplateType(TemplateType.XLS);
+        } else {
+            setTemplateType(TemplateType.XLSX);
+        }
     }
 
     default void postExport(FacesContext context) throws IOException {
@@ -137,7 +149,7 @@ interface ExCellaExporter<T extends UITable<?>> {
     private Path processExport() throws IOException {
         ReportBook reportBook = getDocument();
         ReportProcessor processor = new ReportProcessor();
-        getListeners().forEach(processor::addReportProcessListener);
+        applyListeners(processor);
         reportBook.setTemplateFileURL(getTemplateFileUrl());
         reportBook.setConfigurations(new ConvertConfiguration(ExcelExporter.FORMAT_TYPE));
         Path outputFile = Files.createTempFile(null, null);

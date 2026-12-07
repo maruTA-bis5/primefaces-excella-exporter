@@ -33,7 +33,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xssf.usermodel.extensions.XSSFCellFill;
 import org.bbreak.excella.core.SheetData;
 import org.bbreak.excella.core.SheetParser;
-import org.bbreak.excella.reports.listener.ReportProcessAdaptor;
+import org.bbreak.excella.reports.listener.ReportProcessListener;
 import org.bbreak.excella.reports.model.ReportBook;
 import org.bbreak.excella.reports.model.ReportSheet;
 import org.bbreak.excella.reports.tag.ColRepeatParamParser;
@@ -43,7 +43,7 @@ import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTFill;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTPatternFill;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.STPatternType;
 
-class StyleUpdateListener extends ReportProcessAdaptor {
+class StyleUpdateListener implements ReportProcessListener {
 
     private @Nullable CellAddress headerPosition;
 
