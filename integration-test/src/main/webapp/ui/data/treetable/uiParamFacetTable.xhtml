@@ -1,0 +1,41 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+      <p:treeTable id="tblIncluded" var="row" value="#{ttBasicView.root}">
+          <p:column headerText="#{includedMessages.headerText}" footerText="#{includedMessages.footerText}">
+              <h:outputText value="#{row.stringProperty}" />
+          </p:column>
+          <p:column>
+              <f:facet name="header">
+                  #{includedMessages.headerFacet}
+              </f:facet>
+              <f:facet name="footer">
+                  #{includedMessages.footerFacet}
+              </f:facet>
+              #{includedMessages.cell}
+          </p:column>
+          <p:column headerText="Padded">
+              #{includedMessages.padded}
+          </p:column>
+          <p:column headerText="Padded with markup">
+              #{includedMessages.padded}<br/>
+          </p:column>
+          <p:column headerText="Padded with comment">
+              <!-- comment -->#{includedMessages.padded}
+          </p:column>
+          <p:column headerText="Link">
+              <p:link><h:outputText value="Hello"/> #{includedMessages.cell}</p:link>
+          </p:column>
+          <p:column headerText="Link literal">
+              <p:link><h:outputText value="Hello"/> World</p:link>
+          </p:column>
+          <p:column headerText="Link multiline">
+              <p:link>
+                  <h:outputText value="Hello"/>
+                  #{includedMessages.cell}
+              </p:link>
+          </p:column>
+      </p:treeTable>
+</ui:composition>
