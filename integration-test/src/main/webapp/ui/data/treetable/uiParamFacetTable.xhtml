@@ -19,5 +19,23 @@
           <p:column headerText="Padded">
               #{includedMessages.padded}
           </p:column>
+          <p:column headerText="Padded with markup">
+              #{includedMessages.padded}<br/>
+          </p:column>
+          <p:column headerText="Padded with comment">
+              <!-- comment -->#{includedMessages.padded}
+          </p:column>
+          <p:column headerText="Link">
+              <p:link><h:outputText value="Hello"/> #{includedMessages.cell}</p:link>
+          </p:column>
+          <p:column headerText="Link literal">
+              <p:link><h:outputText value="Hello"/> World</p:link>
+          </p:column>
+          <p:column headerText="Link multiline">
+              <p:link>
+                  <h:outputText value="Hello"/>
+                  #{includedMessages.cell}
+              </p:link>
+          </p:column>
       </p:treeTable>
 </ui:composition>

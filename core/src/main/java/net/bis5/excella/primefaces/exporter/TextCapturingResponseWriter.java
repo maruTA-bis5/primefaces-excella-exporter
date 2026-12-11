@@ -18,6 +18,12 @@ import org.jspecify.annotations.Nullable;
  * {@code FaceletContext} when the view was built, so rendering them is the only implementation-independent way
  * to resolve variables that exist only at build time, such as {@code ui:param}.
  * </p>
+ * <p>
+ * The written text is simply concatenated. Elements and comments write nothing, except {@code br}, which is
+ * recorded as the text {@code <br/>}. The rendered text is then split into lines at it, each line is stripped, and
+ * the lines are joined with a space (see {@code ExCellaExporter#normalizeLines}), because a browser does not show
+ * whitespace at the start or end of a line, whether it comes from the template or from an EL value.
+ * </p>
  */
 class TextCapturingResponseWriter extends ResponseWriter {
 
@@ -28,10 +34,10 @@ class TextCapturingResponseWriter extends ResponseWriter {
      *
      * @param context current faces context
      * @param component component to encode
-     * @return the text written by the component, or {@code null} if it wrote nothing
+     * @return the text written by the component, with {@code <br/>} for each {@code br} element
      * @throws IOException if encoding fails
      */
-    static @Nullable String capture(FacesContext context, UIComponent component) throws IOException {
+    static String capture(FacesContext context, UIComponent component) throws IOException {
         try (TextCapturingResponseWriter writer = new TextCapturingResponseWriter()) {
             // Do not replace the writer of the real FacesContext: it cannot be reset to null afterwards.
             FacesContext capturingContext = new FacesContextWrapper(context) {
@@ -42,8 +48,13 @@ class TextCapturingResponseWriter extends ResponseWriter {
             };
             component.encodeBegin(capturingContext);
             component.encodeEnd(capturingContext);
-            return writer.text.length() == 0 ? null : writer.text.toString();
+            return writer.text();
         }
+    }
+
+    /** Returns the text written so far. */
+    String text() {
+        return text.toString();
     }
 
     @Override
@@ -73,7 +84,10 @@ class TextCapturingResponseWriter extends ResponseWriter {
 
     @Override
     public void startElement(String name, @Nullable UIComponent component) {
-        // markup is not exported
+        if ("br".equalsIgnoreCase(name)) {
+            // a line break: the text is split into lines at it
+            text.append("<br/>");
+        }
     }
 
     @Override
@@ -99,7 +113,7 @@ class TextCapturingResponseWriter extends ResponseWriter {
     @Override
     public void writeText(@Nullable Object value, @Nullable String property) {
         if (value != null) {
-            text.append(value);
+            text.append(value.toString());
         }
     }
 

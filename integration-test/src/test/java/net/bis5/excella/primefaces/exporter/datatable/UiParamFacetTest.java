@@ -71,7 +71,12 @@ class UiParamFacetTest extends AbstractPrimePageTest {
                 () -> assertHeaderCell(0, headerRow.getCell(0), "Header Text"),
                 () -> assertHeaderCell(1, headerRow.getCell(1), "Header Facet"),
                 () -> assertEquals("Cell Text", dataRow.getCell(1).getStringCellValue(), "Data cell"),
-                () -> assertEquals("  Padded Text  ", dataRow.getCell(2).getStringCellValue(), "whitespace in an EL value is kept"),
+                () -> assertEquals("Padded Text", dataRow.getCell(2).getStringCellValue(), "whitespace around an EL value is stripped like in a browser"),
+                () -> assertEquals("Padded Text", dataRow.getCell(3).getStringCellValue(), "whitespace around an EL value next to markup is stripped like in a browser"),
+                () -> assertEquals("Padded Text", dataRow.getCell(4).getStringCellValue(), "whitespace around an EL value next to a comment is stripped like in a browser"),
+                () -> assertEquals("Hello Cell Text", dataRow.getCell(5).getStringCellValue(), "text after a component inside a link keeps its separating space"),
+                () -> assertEquals("Hello World", dataRow.getCell(6).getStringCellValue(), "literal text after a component inside a link keeps its separating space"),
+                () -> assertEquals("Hello Cell Text", dataRow.getCell(7).getStringCellValue(), "multiline link label collapses the whitespace between its children"),
                 () -> assertHeaderCell(0, footerRow.getCell(0), "Footer Text"),
                 () -> assertHeaderCell(1, footerRow.getCell(1), "Footer Facet")
             );
