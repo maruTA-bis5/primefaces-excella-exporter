@@ -52,6 +52,24 @@
               <p:column headerText="Padded">
                   #{messages.padded}
               </p:column>
+              <p:column headerText="Padded with markup">
+                  #{messages.padded}<br/>
+              </p:column>
+              <p:column headerText="Padded with comment">
+                  <!-- comment -->#{messages.padded}
+              </p:column>
+              <p:column headerText="Link">
+                  <p:link><h:outputText value="Hello"/> #{messages.cell}</p:link>
+              </p:column>
+              <p:column headerText="Link literal">
+                  <p:link><h:outputText value="Hello"/> World</p:link>
+              </p:column>
+              <p:column headerText="Link multiline">
+                  <p:link>
+                      <h:outputText value="Hello"/>
+                      #{messages.cell}
+                  </p:link>
+              </p:column>
           </p:treeTable>
 
           <p:commandLink id="excellaExportIncludeNonAjax" ajax="false">
