@@ -251,11 +251,10 @@ interface ExCellaExporter<T extends UITable<?>> {
     void setExportParameters(ReportSheet reportSheet, List<Object> columnHeader, List<Object> columnFooter, Map<String, List<Object>> dataContainer);
 
     default String exportValue(FacesContext context, UIComponent component) {
-        String value = getComponentValue(context, component);
         if (isComponentUIInstructions(component)) {
-            return exportUIInstructionsValue(context, component, value);
+            return exportUIInstructionsValue(context, component, "");
         }
-        return value;
+        return getComponentValue(context, component);
     }
 
     default boolean isComponentUIInstructions(UIComponent component) {
@@ -267,19 +266,91 @@ interface ExCellaExporter<T extends UITable<?>> {
     String getComponentValue(FacesContext context, UIComponent component);
 
     default String exportUIInstructionsValue(FacesContext context, UIComponent component, String value) {
-        // evaluate el expr
+        String text = renderUIInstructions(context, component);
+        if (text == null) {
+            String raw = value.isEmpty() ? getComponentValue(context, component) : value;
+            text = evaluateUIInstructions(context, raw);
+        }
+        return normalizeLinesOrNull(text);
+    }
+
+    /**
+     * Get the text of UIInstructions as it is, before {@link #normalizeLines(String)} is applied.
+     * <p>
+     * A Link joins the text of its children before normalizing, so that the whitespace between its children is not
+     * lost. {@code exportLinkValue} collapses each whitespace run of the returned text with
+     * {@link #collapseWhitespace(String)} before joining.
+     *
+     * @param context faces context
+     * @param component UIInstructions
+     * @return the rendered text, or the evaluated raw text on fallback (untrimmed, unlike {@code getComponentValue},
+     *         so that the whitespace next to its siblings is kept), null if the evaluated value is null
+     */
+    private String captureUIInstructionsText(FacesContext context, UIComponent component) {
+        String rendered = renderUIInstructions(context, component);
+        return rendered != null ? rendered : evaluateUIInstructions(context, component.toString());
+    }
+
+    private String renderUIInstructions(FacesContext context, UIComponent component) {
+        // Render the instructions instead of re-parsing the raw text: their EL expressions were bound to the
+        // FaceletContext at view build time, so variables such as ui:param can be resolved only this way. (#50)
+        try {
+            return TextCapturingResponseWriter.capture(context, component);
+        } catch (IOException | RuntimeException e) {
+            // fall back to evaluating the raw text against the current EL context
+            return null;
+        }
+    }
+
+    private String evaluateUIInstructions(FacesContext context, String value) {
         ValueExpression ve = context.getApplication().getExpressionFactory().createValueExpression(context.getELContext(), value, Object.class);
         Object objValue = ve.getValue(context.getELContext());
-        return objValue != null ? removeTags(String.valueOf(objValue)) : null;
+        return objValue != null ? String.valueOf(objValue) : null;
     }
 
     /**
      * Remove invisible tags from UIInsutructions' evaluated value
      * @param value evaluated value
      * @return tag removed value
+     * @deprecated no longer used by the exporter: the UIInstructions text is normalized by
+     *             {@link #normalizeLines(String)}, which splits it at {@code <br/>}, so overriding this method has
+     *             no effect. It will be removed in a future version.
      */
+    @Deprecated(since = "5.3.2", forRemoval = true)
+    @SuppressWarnings("java:S1133")
     default String removeTags(String value) {
         return value.replaceAll("<[bB][rR] ?/>", "");
+    }
+
+    /**
+     * Normalize UIInstructions' text like a browser shows it: split it into lines at {@code <br/>}, strip the
+     * whitespace at the start and end of each line wherever it comes from (template or EL value), drop the lines
+     * that are empty after that, and join the others with a single space. Characters up to a space are removed,
+     * like {@link String#trim()}, so a no-break space is kept. Whitespace inside a line is kept.
+     *
+     * @param value rendered or evaluated text
+     * @return the normalized text, empty if there is no visible line
+     */
+    static String normalizeLines(String value) {
+        StringBuilder result = new StringBuilder();
+        for (String line : value.split("<[bB][rR] ?/>", -1)) {
+            String stripped = line.trim();
+            if (!stripped.isEmpty()) {
+                if (result.length() > 0) {
+                    result.append(' ');
+                }
+                result.append(stripped);
+            }
+        }
+        return result.toString();
+    }
+
+    private static String normalizeLinesOrNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String stripped = normalizeLines(value);
+        return stripped.isEmpty() ? null : stripped;
     }
 
     default void addCellValue(FacesContext context, Map<String, List<Object>> dataContainer, T table, int colIndex,
@@ -427,24 +498,7 @@ interface ExCellaExporter<T extends UITable<?>> {
             return null;
         }
         if (component instanceof Link) {
-            Link link = (Link)component;
-            if (link.getValue() != null) {
-                return link.getValue();
-            }
-            List<Object> values = link.getChildren().stream()
-                .filter(c -> !UIParameter.class.isAssignableFrom(c.getClass()))
-                .map(c -> exportObjectValue(context, c))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-            if (values.isEmpty()) {
-                return null;
-            }
-            if (values.size() == 1) {
-                return values.get(0);
-            }
-            return values.stream()
-                .map(Object::toString)
-                .collect(Collectors.joining());
+            return exportLinkValue(context, (Link)component);
         } else if (component instanceof ValueHolder) {
             ValueHolder valueHolder = (ValueHolder)component;
             return getComponentValue(context, valueHolder);
@@ -452,6 +506,85 @@ interface ExCellaExporter<T extends UITable<?>> {
             return exportObjectValue(context, component.getFacet("output"));
         }
         return exportValue(context, component);
+    }
+
+    private Object exportLinkValue(FacesContext context, Link link) {
+        if (link.getValue() != null) {
+            return link.getValue();
+        }
+        // values of the other children, and the texts of UIInstructions children (each run of whitespace in them,
+        // including the one inside the values of their EL expressions, is collapsed to a single space like a
+        // browser does; the whitespace at the ends of the lines is stripped once for the label, so that the
+        // space next to a sibling component is kept)
+        List<Object> values = new ArrayList<>();
+        List<Object> all = new ArrayList<>();
+        boolean visibleText = false;
+        for (UIComponent child : link.getChildren()) {
+            if (!(child instanceof UIParameter)) {
+                visibleText |= collectLinkChild(context, child, values, all);
+            }
+        }
+        return resolveLinkResult(values, all, visibleText);
+    }
+
+    private boolean collectLinkChild(FacesContext context, UIComponent child, List<Object> values, List<Object> all) {
+        if (isComponentUIInstructions(child)) {
+            String text = captureCollapsedLinkText(context, child);
+            if (text == null) {
+                return false;
+            }
+            all.add(text);
+            return !normalizeLines(text).isEmpty();
+        }
+        Object value = exportObjectValue(context, child);
+        if (value != null) {
+            values.add(value);
+            all.add(value);
+        }
+        return false;
+    }
+
+    private String captureCollapsedLinkText(FacesContext context, UIComponent child) {
+        if (!child.isRendered()) {
+            return null;
+        }
+        String text = captureUIInstructionsText(context, child);
+        if (text == null || text.isEmpty()) {
+            return null;
+        }
+        return collapseWhitespace(text);
+    }
+
+    private Object resolveLinkResult(List<Object> values, List<Object> all, boolean visibleText) {
+        boolean hasText = all.size() > values.size();
+        if (!hasText || (!visibleText && values.size() <= 1)) {
+            // no instruction text, or only blank text around at most one value: return the value as is
+            // (a single value keeps its type; several values without text are joined as before)
+            if (values.isEmpty()) {
+                return null;
+            }
+            return values.size() == 1 ? values.get(0) : joinValues(values);
+        }
+        // visible text, or several values: the texts (even blank ones) separate the values in the label
+        return normalizeLinesOrNull(joinValues(all));
+    }
+
+    /**
+     * Collapse each run of ASCII whitespace (space, tab, line feed, vertical tab, form feed, carriage return) to a
+     * single space, like a browser shows the text of a UIInstructions child of a Link, including the values of its
+     * EL expressions. A no-break space and other Unicode spaces are kept.
+     *
+     * @param text template text
+     * @return the text with collapsed whitespace
+     */
+    static String collapseWhitespace(String text) {
+        return text.replaceAll("[ \\t\\n\\x0B\\f\\r]+", " ");
+    }
+
+    private static String joinValues(List<Object> values) {
+        return values.stream()
+                .map(Object::toString)
+                .collect(Collectors.joining());
     }
 
     @SuppressWarnings("unchecked")
