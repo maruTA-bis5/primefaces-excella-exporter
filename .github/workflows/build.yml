@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         java-version:
-          - 11
           - 17
+          - 21
+          - 25
         faces-impl:
           - myfaces
           - mojarra

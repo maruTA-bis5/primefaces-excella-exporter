@@ -41,7 +41,7 @@ class TreeTablePasswordExportTest extends AbstractPrimePageTest {
 
     @Test
     void exportsSelectedRowsWithEachPasswordPolicy(Page page) throws IOException {
-        page.firstNode.findElement(By.cssSelector(".ui-chkbox-box")).click();
+        page.firstNode.findElement(By.cssSelector(".p-chkbox-box")).click();
         PrimeSelenium.wait(1000);
 
         clickAndAssertExport(page.selectionDefault, "password-treetable-selection-default.xlsx", 1, true, "", " ");
