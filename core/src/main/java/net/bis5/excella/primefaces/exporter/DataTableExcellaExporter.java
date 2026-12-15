@@ -218,11 +218,10 @@ public class DataTableExcellaExporter extends DataTableExporter implements ExCel
 
     @Override
     public String exportValue(FacesContext context, UIComponent component) {
-        String value = super.exportValue(context, component);
         if (isComponentUIInstructions(component)) {
-            return exportUIInstructionsValue(context, component, value);
+            return exportUIInstructionsValue(context, component, "");
         }
-        return value;
+        return super.exportValue(context, component);
     }
 
     public void setDataColumnsTag(String dataColumnsTag) {
