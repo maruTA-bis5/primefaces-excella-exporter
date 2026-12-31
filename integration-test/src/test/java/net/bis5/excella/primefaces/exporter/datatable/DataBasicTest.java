@@ -131,7 +131,8 @@ public class DataBasicTest extends AbstractPrimePageTest {
             "String time (24:01)",
             "LocalTime with fraction (23:59:30.123)",
             "String time (24:00)",
-            "String time (1500:00)"
+            "String time (1500:00)",
+            "Export converter"
         );
 
         Row headerRow = sheet.getRow(0);
@@ -173,6 +174,7 @@ public class DataBasicTest extends AbstractPrimePageTest {
                 () -> assertCell("LocalTime with fractional seconds cell", dataRow.getCell(20), CellType.NUMERIC, ValueType.TIME, record.getLocalTimeWithFractionProperty().toNanoOfDay() / 86_400_000_000_000d, Cell::getNumericCellValue),
                 () -> assertCell("24:00 string time cell", dataRow.getCell(21), CellType.NUMERIC, ValueType.TIME, 1.0, Cell::getNumericCellValue),
                 () -> assertCell("1500:00 string time cell", dataRow.getCell(22), CellType.NUMERIC, ValueType.TIME, 1500.0 / 24, Cell::getNumericCellValue),
+                () -> assertCell("Export converter", dataRow.getCell(23), CellType.STRING, ValueType.STRING, String.valueOf(record.getIntProperty()), Cell::getStringCellValue),
                 () -> assertEquals("[h]:mm", dataRow.getCell(19).getCellStyle().getDataFormatString(), "extended time format is incorrect")
             ),
             () -> {
@@ -185,7 +187,7 @@ public class DataBasicTest extends AbstractPrimePageTest {
                 }
                 assertAll("Footer row", assertions.toArray(Executable[]::new));
             },
-            () -> assertExportArea(sheet, 0, 2, 0, 22)
+            () -> assertExportArea(sheet, 0, 2, 0, headers.size() - 1)
         );
     }
 

@@ -722,6 +722,12 @@ interface ExCellaExporter<T extends UITable<?>> {
         }
 
         UIComponent component = (UIComponent)valueHolder;
+        Object converterId = component.getAttributes().get("exportConverterId");
+        if (converterId instanceof String && LangUtils.isNotBlank((String)converterId)) {
+            Converter<Object> exportConverter = context.getApplication().createConverter((String)converterId);
+            return exportConverter.getAsString(context, component, value);
+        }
+
         Converter<Object> converter = valueHolder.getConverter();
         if (converter == null) {
             Class<?> valueClass = value.getClass();
