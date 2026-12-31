@@ -47,6 +47,22 @@ This library provides the implementation of PrimeFaces' Exporter using [ExCella 
         target="table" />
     ```
 
+### Use a Faces converter for export
+
+Set `exportConverterId` on a value component in a DataTable or TreeTable column
+to use a registered Faces converter for Excel export. The converter does not
+need to implement `ExporterConverter`.
+
+```xml
+<h:outputText value="#{row.amount}">
+    <f:attribute name="exportConverterId" value="myapp.AmountConverter" />
+</h:outputText>
+```
+
+The exporter uses the converter's `getAsString` result and leaves the display
+converter unchanged. Omit the attribute or leave it blank to keep the default
+export behavior, including native numeric and date cells.
+
 ### Legacy way (~3.x)
 1. Create backing bean provides exporter instance.
     ```java

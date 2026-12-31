@@ -148,7 +148,8 @@ class TreeBasicTest extends AbstractPrimePageTest {
             "String time (24:01)",
             "LocalTime with fraction (23:59:30.123)",
             "String time (24:00)",
-            "String time (1500:00)"
+            "String time (1500:00)",
+            "Export converter"
         );
 
         Row headerRow = sheet.getRow(0);
@@ -188,6 +189,7 @@ class TreeBasicTest extends AbstractPrimePageTest {
                 () -> assertCell("exportable value holder(value null)", parentNodeRow1.getCell(14), CellType.STRING, ValueType.STRING, "Export text2", Cell::getStringCellValue),
                 () -> assertCell("Composite Component", parentNodeRow1.getCell(15), CellType.STRING, ValueType.STRING, "foo bar", Cell::getStringCellValue),
                 () -> assertCell("Composite + Normal Component", parentNodeRow1.getCell(16), CellType.STRING, ValueType.STRING, "foo bar (note)", Cell::getStringCellValue),
+                () -> assertCell("Export converter", parentNodeRow1.getCell(23), CellType.STRING, ValueType.STRING, String.valueOf(parentRecord1.getIntProperty()), Cell::getStringCellValue),
                 () -> assertTimeValues(parentNodeRow1, parentRecord1)
             ),
             () -> assertAll("Child node row 2",
@@ -209,6 +211,7 @@ class TreeBasicTest extends AbstractPrimePageTest {
                 () -> assertCell("exportable value holder(value null)", childNodeRow2.getCell(14), CellType.STRING, ValueType.STRING, "Export text2", Cell::getStringCellValue),
                 () -> assertCell("Composite Component", childNodeRow2.getCell(15), CellType.STRING, ValueType.STRING, "foo bar", Cell::getStringCellValue),
                 () -> assertCell("Composite + Normal Component", childNodeRow2.getCell(16), CellType.STRING, ValueType.STRING, "foo bar (note)", Cell::getStringCellValue),
+                () -> assertCell("Export converter", childNodeRow2.getCell(23), CellType.STRING, ValueType.STRING, String.valueOf(childRecord1.getIntProperty()), Cell::getStringCellValue),
                 () -> assertTimeValues(childNodeRow2, childRecord1)
             ),
             () -> assertAll("Parent node row 3",
@@ -230,6 +233,7 @@ class TreeBasicTest extends AbstractPrimePageTest {
                 () -> assertCell("exportable value holder(value null)", parentNodeRow3.getCell(14), CellType.STRING, ValueType.STRING, "Export text2", Cell::getStringCellValue),
                 () -> assertCell("Composite Component", parentNodeRow3.getCell(15), CellType.STRING, ValueType.STRING, "foo bar", Cell::getStringCellValue),
                 () -> assertCell("Composite + Normal Component", parentNodeRow3.getCell(16), CellType.STRING, ValueType.STRING, "foo bar (note)", Cell::getStringCellValue),
+                () -> assertCell("Export converter", parentNodeRow3.getCell(23), CellType.STRING, ValueType.STRING, String.valueOf(parentRecord2.getIntProperty()), Cell::getStringCellValue),
                 () -> assertTimeValues(parentNodeRow3, parentRecord2)
             ),
             () -> assertAll("Child node row 4",
@@ -251,6 +255,7 @@ class TreeBasicTest extends AbstractPrimePageTest {
                 () -> assertCell("exportable value holder(value null)", childNodeRow4.getCell(14), CellType.STRING, ValueType.STRING, "Export text2", Cell::getStringCellValue),
                 () -> assertCell("Composite Component", childNodeRow4.getCell(15), CellType.STRING, ValueType.STRING, "foo bar", Cell::getStringCellValue),
                 () -> assertCell("Composite + Normal Component", childNodeRow4.getCell(16), CellType.STRING, ValueType.STRING, "foo bar (note)", Cell::getStringCellValue),
+                () -> assertCell("Export converter", childNodeRow4.getCell(23), CellType.STRING, ValueType.STRING, String.valueOf(childRecord2.getIntProperty()), Cell::getStringCellValue),
                 () -> assertTimeValues(childNodeRow4, childRecord2)
             ),
             () -> {
